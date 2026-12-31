@@ -1,0 +1,9 @@
+# Generated census artifacts. Do not edit by hand.
+snapshots/*.json.gz linguist-generated=true
+outputs/summary.json linguist-generated=true
+outputs/summary.csv linguist-generated=true
+outputs/summary.md linguist-generated=true
+outputs/charts/*.png linguist-generated=true
+outputs/*__*.json linguist-generated=true
+outputs/*__*.csv linguist-generated=true
+audit/classifier_audit_sample.json linguist-generated=true

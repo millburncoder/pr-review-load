@@ -1,0 +1,13 @@
+{
+  "audit_kind": "agent-assisted automated inspection, not a human audit",
+  "window": {
+    "since": "2026-10-01T00:00:00+00:00",
+    "until": "2026-12-30T00:00:00+00:00"
+  },
+  "seed": 20261230,
+  "sample_size": 101,
+  "observed_sample_disagreements": 0,
+  "observed_sample_error_rate": 0,
+  "census_leftover_marker_misses": 0,
+  "note": "Per-PR sample list with PR titles omitted from the public repository."
+}

@@ -1,0 +1,106 @@
+{
+  "list_closed": [
+    {
+      "number": 101,
+      "title": "Human change with review",
+      "merged_at": "2026-12-20T12:00:00Z",
+      "updated_at": "2026-12-20T12:00:00Z",
+      "user": {"login": "alice", "type": "User"}
+    },
+    {
+      "number": 102,
+      "title": "Claude marked, no human review",
+      "merged_at": "2026-12-19T12:00:00Z",
+      "updated_at": "2026-12-19T12:00:00Z",
+      "user": {"login": "bob", "type": "User"}
+    },
+    {
+      "number": 103,
+      "title": "Closed without merge",
+      "merged_at": null,
+      "updated_at": "2026-12-18T12:00:00Z",
+      "user": {"login": "carol", "type": "User"}
+    },
+    {
+      "number": 90,
+      "title": "Too old",
+      "merged_at": "2026-08-01T12:00:00Z",
+      "updated_at": "2026-08-01T12:00:00Z",
+      "user": {"login": "dave", "type": "User"}
+    }
+  ],
+  "pulls": {
+    "101": {
+      "number": 101,
+      "title": "Human change with review",
+      "html_url": "https://github.com/example/demo/pull/101",
+      "body": "Fixes a fee check.",
+      "user": {"login": "alice", "type": "User"},
+      "merged_by": {"login": "erin", "type": "User"},
+      "created_at": "2026-12-18T12:00:00Z",
+      "merged_at": "2026-12-20T12:00:00Z",
+      "additions": 40,
+      "deletions": 10,
+      "head": {"ref": "fix-fee-check"},
+      "performed_via_github_app": null
+    },
+    "102": {
+      "number": 102,
+      "title": "Claude marked, no human review",
+      "html_url": "https://github.com/example/demo/pull/102",
+      "body": "Docs tweak.\n\nGenerated with [Claude Code](https://claude.com/claude-code)\n",
+      "user": {"login": "bob", "type": "User"},
+      "merged_by": {"login": "bob", "type": "User"},
+      "created_at": "2026-12-19T10:00:00Z",
+      "merged_at": "2026-12-19T12:00:00Z",
+      "additions": 8,
+      "deletions": 1,
+      "head": {"ref": "docs-tweak"},
+      "performed_via_github_app": null
+    }
+  },
+  "reviews": {
+    "101": [
+      {
+        "state": "APPROVED",
+        "user": {"login": "erin", "type": "User"},
+        "body": "lgtm ACK deadbeef"
+      },
+      {
+        "state": "COMMENTED",
+        "user": {"login": "copilot-pull-request-reviewer[bot]", "type": "Bot"},
+        "body": "Approval recommended"
+      }
+    ],
+    "102": [
+      {
+        "state": "COMMENTED",
+        "user": {"login": "copilot-pull-request-reviewer[bot]", "type": "Bot"},
+        "body": "Looks fine"
+      }
+    ]
+  },
+  "review_comments": {
+    "101": [
+      {"user": {"login": "erin", "type": "User"}, "body": "nit: name"},
+      {"user": {"login": "erin", "type": "User"}, "body": "also this"}
+    ],
+    "102": []
+  },
+  "issue_comments": {
+    "101": [
+      {"user": {"login": "erin", "type": "User"}, "body": "ACK"}
+    ],
+    "102": [
+      {"user": {"login": "erin", "type": "User"}, "body": "thanks for the docs"}
+    ]
+  },
+  "commits": {
+    "101": [
+      {"commit": {"message": "Fix fee check\n"}}
+    ],
+    "102": [
+      {"commit": {"message": "Docs tweak\n\nCo-authored-by: Claude <noreply@anthropic.com>\n"}}
+    ]
+  }
+}

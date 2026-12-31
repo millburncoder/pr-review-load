@@ -1,0 +1,19 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+dist/
+build/
+.cache/
+.DS_Store
+
+# Raw snapshots contain contributor usernames and PR/comment text; keep them local.
+snapshots/
+snapshots-*/
+
+# Generated per-PR tables. Aggregate summaries, charts, and slim dataset stay committed.
+outputs/*__*.json
+outputs/*__*.csv
