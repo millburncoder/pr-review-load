@@ -10,6 +10,13 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+MARKED = "#ee6c4d"
+OTHER = "#3d5a80"
+MARKED_LIGHT = "#f8c4b6"
+OTHER_LIGHT = "#b1bdcc"
+INK = "#222222"
+MUTED = "#666666"
+
 _SHORT_NAMES = {
     "bitcoin/bitcoin": "bitcoin",
     "modelcontextprotocol/servers": "mcp/servers",
@@ -43,6 +50,7 @@ def write_charts(
     paths = [
         _agent_share_chart(summaries, out / "agent_marked_share.png", window_label),
         _human_review_chart(summaries, out / "human_review_before_merge.png", window_label),
+        _gap_chart(summaries, out / "review_gap_robustness.png", window_label),
         _comment_signal_chart(summaries, out / "comment_review_signal.png", window_label),
     ]
     return paths
@@ -77,6 +85,7 @@ def _agent_share_chart(
     ax.bar(labels, values, color="#3d5a80", width=0.58)
     ax.set_ylabel("Agent-marked merged PRs (%)")
     ax.set_ylim(0, 118)
+    ax.set_yticks(range(0, 101, 20))
     ax.grid(axis="y", linestyle="--", alpha=0.35)
     ax.set_axisbelow(True)
     ax.spines["top"].set_visible(False)
@@ -190,6 +199,7 @@ def _grouped_chart(
     ax.set_xticklabels(labels)
     ax.set_ylabel(ylabel)
     ax.set_ylim(0, 122)
+    ax.set_yticks(range(0, 101, 20))
     main_title, subtitle = _dated_title(title, window_label)
     ax.set_title(f"{main_title}\n{subtitle}", fontsize=11, pad=12)
     ax.legend(frameon=False, loc="upper right")
@@ -199,20 +209,141 @@ def _grouped_chart(
     return path
 
 
+def _comparable(summaries: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], str]:
+    """Repositories that can be compared, and a note on the rest."""
+    kept = [s for s in summaries if (s.get("comparison") or {}).get("comparable")]
+    notes = [
+        f"{_short(s['repo'])} not compared: {s['comparison']['not_comparable_reason']}."
+        for s in summaries
+        if s.get("comparison") and not s["comparison"]["comparable"]
+    ]
+    notes += [
+        f"{_short(s['repo'])}: only PRs opened after {s['comparison']['opened_since'][:10]}, "
+        "when its template began asking about AI use."
+        for s in kept
+        if s["comparison"]["opened_since"]
+    ]
+    return kept, "\n".join(notes)
+
+
+def _finish(fig: Any, path: Path, title: str, window_label: str | None, note: str) -> Path:
+    window = _format_window_label(window_label)
+    subtitle = f"In-scope merged PRs, {window}. " if window else ""
+    subtitle += "Lines show 95% intervals from resampling authors."
+    # Place the heading a fixed distance above the axes, whatever the figure height.
+    inch = 1.0 / fig.get_figheight()
+    fig.text(0.01, 1 + 0.62 * inch, title, ha="left", va="top", fontsize=13, color=INK)
+    fig.text(0.01, 1 + 0.34 * inch, subtitle, ha="left", va="top", fontsize=9.5, color=MUTED)
+    fig.text(0.01, -0.01, note, ha="left", va="top", fontsize=8.5, color=MUTED, linespacing=1.5)
+    fig.savefig(path, dpi=150, bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+    return path
+
+
 def _human_review_chart(
     summaries: list[dict[str, Any]],
     path: Path,
     window_label: str | None = None,
 ) -> Path:
-    return _grouped_chart(
-        summaries,
-        path,
-        "human_review_pct",
-        "human_review_count",
-        "Merged PRs with a formal human review (%)",
-        "Formal human review before merge, by agent mark",
-        window_label,
+    """Any human review, split into formal reviews and comment-only reviews."""
+    kept, note = _comparable(summaries)
+    fig, ax = plt.subplots(figsize=(9.6, 5.0))
+    width = 0.34
+    for i, summary in enumerate(kept):
+        comparison = summary["comparison"]
+        gap = comparison["gaps"]["any_human_review"]
+        for side, key, solid, light in (
+            (-1, "marked", MARKED, MARKED_LIGHT),
+            (1, "other", OTHER, OTHER_LIGHT),
+        ):
+            group = comparison[key]["summary"]
+            total, formal = group["any_human_review_pct"], group["human_review_pct"]
+            x = i + side * (width / 2 + 0.015)
+            ax.bar(x, formal, width, color=solid)
+            ax.bar(x, total - formal, width, bottom=formal, color=light, edgecolor="white", linewidth=1)
+            low, high = gap[f"{key}_rate_interval_95"]
+            ax.plot([x, x], [low, high], color=INK, linewidth=1.3, solid_capstyle="butt")
+            ax.text(x, 11, f"{total:.1f}%", ha="center", fontsize=12, weight="bold", color="white")
+            ax.text(x, 5, f"{formal:.1f}% formal", ha="center", fontsize=9, color="white")
+    ax.set_xticks(range(len(kept)))
+    ax.set_xticklabels(
+        [
+            f"{_short(s['repo'])}\nmarked n={s['comparison']['marked']['prs']}, "
+            f"other n={s['comparison']['other']['prs']}"
+            for s in kept
+        ]
     )
+    ax.set_ylim(0, 101)
+    ax.set_yticks(range(0, 101, 20))
+    ax.set_ylabel("PRs reviewed by another person before merge (%)")
+    ax.grid(axis="y", color="#e5e5e5", linewidth=0.8)
+    ax.set_axisbelow(True)
+    ax.spines[["top", "right"]].set_visible(False)
+    handles = [
+        plt.Rectangle((0, 0), 1, 1, color=color) for color in (MARKED, MARKED_LIGHT, OTHER, OTHER_LIGHT)
+    ]
+    labels = [
+        "Agent-marked: formal review",
+        "Agent-marked: comment review only",
+        "Other: formal review",
+        "Other: comment review only",
+    ]
+    ax.legend(handles, labels, frameon=False, ncol=2, loc="lower center", bbox_to_anchor=(0.5, 1.01), fontsize=9)
+    fig.tight_layout()
+    return _finish(fig, path, "Human review before merge, by agent mark", window_label, note)
+
+
+def _gap_chart(
+    summaries: list[dict[str, Any]],
+    path: Path,
+    window_label: str | None = None,
+) -> Path:
+    """The marked-minus-other gap, with and without the top marked author."""
+    kept, note = _comparable(summaries)
+    fig, axes = plt.subplots(1, 2, figsize=(10.4, 1.4 + 0.95 * max(len(kept), 1)), sharey=True)
+    for ax, name, title in (
+        (axes[0], "any_human_review", "Any human review"),
+        (axes[1], "formal_human_review", "Formal GitHub review only"),
+    ):
+        for i, summary in enumerate(kept):
+            gap = summary["comparison"]["gaps"][name]
+            rest = gap["without_top_marked_author"]
+            for offset, row, filled in ((-0.16, gap, True), (0.16, rest, False)):
+                if row["gap_points"] is None:
+                    continue
+                low, high = row["gap_interval_95"]
+                y = i + offset
+                ax.plot([low, high], [y, y], color=OTHER, linewidth=2, solid_capstyle="butt")
+                ax.plot(
+                    row["gap_points"], y, "o", markersize=8, color=OTHER,
+                    markerfacecolor=OTHER if filled else "white", markeredgewidth=1.8,
+                )
+                ax.annotate(
+                    f"{row['gap_points']:+.1f}" if row["gap_points"] else "0.0", (row["gap_points"], y), xytext=(0, 7),
+                    textcoords="offset points", ha="center", fontsize=8.5, color=INK,
+                )
+        ax.axvline(0, color=MUTED, linewidth=1)
+        ax.set_title(title, loc="left", fontsize=10.5, color=INK)
+        ax.set_xlabel("Agent-marked minus other (percentage points)")
+        ax.grid(axis="x", color="#e5e5e5", linewidth=0.8)
+        ax.set_axisbelow(True)
+        ax.spines[["top", "right", "left"]].set_visible(False)
+        ax.tick_params(axis="y", length=0)
+    axes[0].set_yticks(range(len(kept)))
+    axes[0].set_yticklabels([_short(s["repo"]) for s in kept])
+    axes[0].set_ylim(len(kept) - 0.45, -0.6)
+    handles = [
+        plt.Line2D([], [], color=OTHER, marker="o", markersize=8, linewidth=2),
+        plt.Line2D([], [], color=OTHER, marker="o", markersize=8, linewidth=2,
+                   markerfacecolor="white", markeredgewidth=1.8),
+    ]
+    fig.tight_layout()
+    fig.legend(
+        handles, ["All authors", "Without the top agent-marked author"],
+        frameon=False, ncol=2, loc="upper right",
+        bbox_to_anchor=(0.99, 1 + 0.68 / fig.get_figheight()), fontsize=9,
+    )
+    return _finish(fig, path, "Review gap between agent-marked and other PRs", window_label, note)
 
 
 def _comment_signal_chart(

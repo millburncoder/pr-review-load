@@ -1,6 +1,6 @@
 {
   "run": {
-    "run_at": "2026-12-30T17:28:24+00:00",
+    "run_at": "2027-01-01T00:46:11+00:00",
     "days": 90,
     "max_prs": null,
     "seed": 20261001,
@@ -11,10 +11,10 @@
       "kubernetes/kubernetes",
       "cline/cline"
     ],
-    "authenticated": false,
+    "authenticated": true,
     "fetch_commits": true,
     "rules": "packaged agent_rules.yaml",
-    "from_snapshots": "snapshots-2026-12-30-enriched",
+    "from_snapshots": "snapshots-2026-12-31",
     "since": "2026-10-01T00:00:00+00:00",
     "until": "2026-12-30T00:00:00+00:00",
     "minimum_count": 20,
@@ -48,7 +48,7 @@
         "repository": {
           "repo": "bitcoin/bitcoin",
           "owner_type": "Organization",
-          "stars": 92590,
+          "stars": 92603,
           "min_stars": 10,
           "significant": true,
           "reasons": [
@@ -64,53 +64,56 @@
       "excluded_automation": 0,
       "merged_prs": 388,
       "small_group": false,
-      "agent_marked_prs": 2,
-      "agent_marked_pct": 0.5,
+      "agent_marked_prs": 16,
+      "agent_marked_pct": 4.1,
       "agent_marked": {
-        "merged_prs": 2,
+        "merged_prs": 16,
         "small_group": true,
-        "human_review_count": 2,
+        "human_review_count": 16,
         "human_review_pct": 100.0,
-        "human_approval_count": 1,
-        "human_approval_pct": 50.0,
-        "comment_review_signal_count": 2,
+        "any_human_review_count": 16,
+        "any_human_review_pct": 100.0,
+        "formal_review_only_after_merge_count": 0,
+        "human_approval_count": 13,
+        "human_approval_pct": 81.2,
+        "comment_review_signal_count": 16,
         "comment_review_signal_pct": 100.0,
-        "median_human_reviews": 4.0,
-        "median_hours_to_merge": 2425.951,
-        "reviewed_prs": 2,
+        "median_human_reviews": 3.5,
+        "median_hours_to_merge": 862.327,
+        "reviewed_prs": 16,
         "unreviewed_prs": 0,
-        "median_hours_to_merge_reviewed": 2425.951,
+        "median_hours_to_merge_reviewed": 862.327,
         "median_hours_to_merge_unreviewed": null,
         "reviewed_hours_small_group": true,
         "unreviewed_hours_small_group": true,
         "bot_merged_count": 0,
         "bot_merged_pct": 0.0,
-        "human_merged_prs": 2,
-        "self_merged_count": 0,
-        "self_merged_pct": 0.0,
-        "median_review_comments_per_100_lines": 15.36,
+        "human_merged_prs": 16,
+        "self_merged_count": 1,
+        "self_merged_pct": 6.2,
+        "median_review_comments_per_100_lines": 8.68,
         "test_touch_available": true,
-        "test_touch_known_prs": 2,
-        "test_touch_count": 2,
-        "test_touch_pct": 100.0,
+        "test_touch_known_prs": 16,
+        "test_touch_count": 13,
+        "test_touch_pct": 81.2,
         "test_touch_unknown_prs": 0,
         "files_truncated_prs": 0,
         "size_buckets": {
           "xs": {
-            "merged_prs": 0,
-            "median_review_comments_per_100_lines": null,
-            "human_review_pct": null,
+            "merged_prs": 2,
+            "median_review_comments_per_100_lines": 20.0,
+            "human_review_pct": 100.0,
             "small_group": true
           },
           "s": {
-            "merged_prs": 1,
-            "median_review_comments_per_100_lines": 27.27,
+            "merged_prs": 8,
+            "median_review_comments_per_100_lines": 13.245000000000001,
             "human_review_pct": 100.0,
             "small_group": true
           },
           "m": {
-            "merged_prs": 1,
-            "median_review_comments_per_100_lines": 3.45,
+            "merged_prs": 4,
+            "median_review_comments_per_100_lines": 10.31,
             "human_review_pct": 100.0,
             "small_group": true
           },
@@ -121,59 +124,62 @@
             "small_group": true
           },
           "xl": {
-            "merged_prs": 0,
-            "median_review_comments_per_100_lines": null,
-            "human_review_pct": null,
+            "merged_prs": 2,
+            "median_review_comments_per_100_lines": 3.02,
+            "human_review_pct": 100.0,
             "small_group": true
           }
         }
       },
       "not_agent_marked": {
-        "merged_prs": 386,
+        "merged_prs": 372,
         "small_group": false,
-        "human_review_count": 347,
-        "human_review_pct": 89.9,
-        "human_approval_count": 277,
-        "human_approval_pct": 71.8,
-        "comment_review_signal_count": 385,
-        "comment_review_signal_pct": 99.7,
+        "human_review_count": 331,
+        "human_review_pct": 89.0,
+        "any_human_review_count": 371,
+        "any_human_review_pct": 99.7,
+        "formal_review_only_after_merge_count": 2,
+        "human_approval_count": 262,
+        "human_approval_pct": 70.4,
+        "comment_review_signal_count": 330,
+        "comment_review_signal_pct": 88.7,
         "median_human_reviews": 3.0,
-        "median_hours_to_merge": 213.706,
-        "reviewed_prs": 347,
-        "unreviewed_prs": 39,
-        "median_hours_to_merge_reviewed": 279.043,
-        "median_hours_to_merge_unreviewed": 29.682,
+        "median_hours_to_merge": 197.793,
+        "reviewed_prs": 331,
+        "unreviewed_prs": 41,
+        "median_hours_to_merge_reviewed": 261.78,
+        "median_hours_to_merge_unreviewed": 29.344,
         "reviewed_hours_small_group": false,
         "unreviewed_hours_small_group": false,
         "bot_merged_count": 0,
         "bot_merged_pct": 0.0,
-        "human_merged_prs": 386,
-        "self_merged_count": 25,
+        "human_merged_prs": 372,
+        "self_merged_count": 24,
         "self_merged_pct": 6.5,
-        "median_review_comments_per_100_lines": 3.19,
+        "median_review_comments_per_100_lines": 2.535,
         "test_touch_available": true,
-        "test_touch_known_prs": 386,
-        "test_touch_count": 283,
-        "test_touch_pct": 73.3,
+        "test_touch_known_prs": 372,
+        "test_touch_count": 272,
+        "test_touch_pct": 73.1,
         "test_touch_unknown_prs": 0,
         "files_truncated_prs": 0,
         "size_buckets": {
           "xs": {
-            "merged_prs": 98,
+            "merged_prs": 96,
             "median_review_comments_per_100_lines": 0.0,
-            "human_review_pct": 78.6,
+            "human_review_pct": 78.1,
             "small_group": false
           },
           "s": {
-            "merged_prs": 136,
-            "median_review_comments_per_100_lines": 6.0649999999999995,
-            "human_review_pct": 90.4,
+            "merged_prs": 129,
+            "median_review_comments_per_100_lines": 3.57,
+            "human_review_pct": 89.9,
             "small_group": false
           },
           "m": {
-            "merged_prs": 103,
-            "median_review_comments_per_100_lines": 4.81,
-            "human_review_pct": 98.1,
+            "merged_prs": 100,
+            "median_review_comments_per_100_lines": 4.2,
+            "human_review_pct": 97.0,
             "small_group": false
           },
           "l": {
@@ -183,9 +189,9 @@
             "small_group": false
           },
           "xl": {
-            "merged_prs": 15,
+            "merged_prs": 13,
             "median_review_comments_per_100_lines": 1.01,
-            "human_review_pct": 93.3,
+            "human_review_pct": 84.6,
             "small_group": true
           }
         }
@@ -193,18 +199,21 @@
       "all": {
         "merged_prs": 388,
         "small_group": false,
-        "human_review_count": 349,
-        "human_review_pct": 89.9,
-        "human_approval_count": 278,
-        "human_approval_pct": 71.6,
-        "comment_review_signal_count": 387,
-        "comment_review_signal_pct": 99.7,
+        "human_review_count": 347,
+        "human_review_pct": 89.4,
+        "any_human_review_count": 387,
+        "any_human_review_pct": 99.7,
+        "formal_review_only_after_merge_count": 2,
+        "human_approval_count": 275,
+        "human_approval_pct": 70.9,
+        "comment_review_signal_count": 346,
+        "comment_review_signal_pct": 89.2,
         "median_human_reviews": 3.0,
         "median_hours_to_merge": 216.42,
-        "reviewed_prs": 349,
-        "unreviewed_prs": 39,
-        "median_hours_to_merge_reviewed": 281.217,
-        "median_hours_to_merge_unreviewed": 29.682,
+        "reviewed_prs": 347,
+        "unreviewed_prs": 41,
+        "median_hours_to_merge_reviewed": 294.446,
+        "median_hours_to_merge_unreviewed": 29.344,
         "reviewed_hours_small_group": false,
         "unreviewed_hours_small_group": false,
         "bot_merged_count": 0,
@@ -212,7 +221,7 @@
         "human_merged_prs": 388,
         "self_merged_count": 25,
         "self_merged_pct": 6.4,
-        "median_review_comments_per_100_lines": 3.25,
+        "median_review_comments_per_100_lines": 2.7800000000000002,
         "test_touch_available": true,
         "test_touch_known_prs": 388,
         "test_touch_count": 285,
@@ -228,14 +237,14 @@
           },
           "s": {
             "merged_prs": 137,
-            "median_review_comments_per_100_lines": 6.25,
+            "median_review_comments_per_100_lines": 4.55,
             "human_review_pct": 90.5,
             "small_group": false
           },
           "m": {
             "merged_prs": 104,
-            "median_review_comments_per_100_lines": 4.75,
-            "human_review_pct": 98.1,
+            "median_review_comments_per_100_lines": 4.2,
+            "human_review_pct": 97.1,
             "small_group": false
           },
           "l": {
@@ -247,7 +256,7 @@
           "xl": {
             "merged_prs": 15,
             "median_review_comments_per_100_lines": 1.01,
-            "human_review_pct": 93.3,
+            "human_review_pct": 86.7,
             "small_group": true
           }
         }
@@ -257,10 +266,13 @@
         "small_group": false,
         "human_review_count": 30,
         "human_review_pct": 93.8,
+        "any_human_review_count": 30,
+        "any_human_review_pct": 93.8,
+        "formal_review_only_after_merge_count": 0,
         "human_approval_count": 30,
         "human_approval_pct": 93.8,
-        "comment_review_signal_count": 32,
-        "comment_review_signal_pct": 100.0,
+        "comment_review_signal_count": 13,
+        "comment_review_signal_pct": 40.6,
         "median_human_reviews": 2.0,
         "median_hours_to_merge": 38.837,
         "reviewed_prs": 30,
@@ -314,25 +326,13 @@
           }
         }
       },
-      "repository": {
-        "repo": "bitcoin/bitcoin",
-        "owner_type": "Organization",
-        "stars": 92590,
-        "min_stars": 10,
-        "significant": true,
-        "reasons": [
-          "org_owned",
-          "stars>=10"
-        ],
-        "source": "snapshot"
-      },
       "agent_breakdown": {
-        "agent_marked_prs": 2,
+        "agent_marked_prs": 16,
         "agents": {
           "Claude Code": {
             "merged_prs": 1,
             "small_group": true,
-            "share_of_agent_marked_pct": 50.0,
+            "share_of_agent_marked_pct": 6.2,
             "signal_reliability": {
               "commit_trailer": 1
             },
@@ -343,7 +343,7 @@
           "Codex": {
             "merged_prs": 1,
             "small_group": true,
-            "share_of_agent_marked_pct": 50.0,
+            "share_of_agent_marked_pct": 6.2,
             "signal_reliability": {
               "branch_prefix": 1
             },
@@ -379,13 +379,15 @@
             "median_hours_to_merge": null
           },
           "other/unspecified AI disclosure": {
-            "merged_prs": 0,
+            "merged_prs": 14,
             "small_group": true,
-            "share_of_agent_marked_pct": 0.0,
-            "signal_reliability": {},
-            "human_review_pct": null,
-            "human_review_count": 0,
-            "median_hours_to_merge": null
+            "share_of_agent_marked_pct": 87.5,
+            "signal_reliability": {
+              "self_reported_disclosure": 14
+            },
+            "human_review_pct": 100.0,
+            "human_review_count": 14,
+            "median_hours_to_merge": 657.045
           }
         },
         "signal_reliability_counts": {
@@ -393,9 +395,9 @@
           "branch_prefix": 1,
           "body_marker": 0,
           "commit_trailer": 1,
-          "self_reported_disclosure": 0
+          "self_reported_disclosure": 14
         },
-        "disclosure_note": "Marks whose strongest public signal is a self-reported AI-use disclosure are labeled other/unspecified AI disclosure. 0 of 2 agent-marked pull requests in this repository are disclosure-only.",
+        "disclosure_note": "Marks whose strongest public signal is a self-reported AI-use disclosure are labeled other/unspecified AI disclosure. 14 of 16 agent-marked pull requests in this repository are disclosure-only.",
         "reliability_order": [
           "exact_bot_or_app",
           "branch_prefix",
@@ -410,17 +412,17 @@
         "excluded_unmerged_spam": 1,
         "excluded_unmerged_other": 4,
         "agent_marked": {
-          "settled_prs": 16,
-          "merged_prs": 2,
-          "closed_unmerged_prs": 14,
-          "merge_rate_pct": 12.5,
-          "small_group": true
+          "settled_prs": 42,
+          "merged_prs": 16,
+          "closed_unmerged_prs": 26,
+          "merge_rate_pct": 38.1,
+          "small_group": false
         },
         "not_agent_marked": {
-          "settled_prs": 557,
-          "merged_prs": 386,
-          "closed_unmerged_prs": 171,
-          "merge_rate_pct": 69.3,
+          "settled_prs": 531,
+          "merged_prs": 372,
+          "closed_unmerged_prs": 159,
+          "merge_rate_pct": 70.1,
           "small_group": false
         },
         "all": {
@@ -430,6 +432,128 @@
           "merge_rate_pct": 67.7,
           "small_group": false
         }
+      },
+      "comparison": {
+        "opened_since": null,
+        "comparable": false,
+        "not_comparable_reason": "one group has fewer than 20 pull requests",
+        "marked": {
+          "prs": 16,
+          "authors": 9,
+          "top_author_prs": 6,
+          "top_author_share_pct": 37.5,
+          "summary": {
+            "any_human_review_count": 16,
+            "any_human_review_pct": 100.0,
+            "human_review_count": 16,
+            "human_review_pct": 100.0,
+            "median_hours_to_merge": 862.327,
+            "median_hours_to_merge_reviewed": 862.327,
+            "median_hours_to_merge_unreviewed": null
+          }
+        },
+        "other": {
+          "prs": 372,
+          "authors": 82,
+          "top_author_prs": 66,
+          "top_author_share_pct": 17.7,
+          "summary": {
+            "any_human_review_count": 371,
+            "any_human_review_pct": 99.7,
+            "human_review_count": 331,
+            "human_review_pct": 89.0,
+            "median_hours_to_merge": 197.793,
+            "median_hours_to_merge_reviewed": 261.78,
+            "median_hours_to_merge_unreviewed": 29.344
+          }
+        },
+        "gaps": {
+          "any_human_review": {
+            "gap_points": 0.3,
+            "gap_interval_95": [
+              0.0,
+              0.7
+            ],
+            "marked_rate_interval_95": [
+              100.0,
+              100.0
+            ],
+            "other_rate_interval_95": [
+              99.3,
+              100.0
+            ],
+            "without_top_marked_author": {
+              "marked_pct": 100.0,
+              "marked_prs": 10,
+              "other_pct": 99.7,
+              "other_prs": 371,
+              "gap_points": 0.3,
+              "gap_interval_95": [
+                0.0,
+                0.7
+              ]
+            },
+            "leave_one_author_out": {
+              "authors": 84,
+              "min_gap_points": 0.0,
+              "max_gap_points": 0.3,
+              "sign_changes": 0
+            },
+            "within_author": {
+              "authors_with_both": 7,
+              "weighted_gap_points": 0.0
+            }
+          },
+          "formal_human_review": {
+            "gap_points": 11.0,
+            "gap_interval_95": [
+              5.6,
+              16.0
+            ],
+            "marked_rate_interval_95": [
+              100.0,
+              100.0
+            ],
+            "other_rate_interval_95": [
+              84.0,
+              94.4
+            ],
+            "without_top_marked_author": {
+              "marked_pct": 100.0,
+              "marked_prs": 10,
+              "other_pct": 89.2,
+              "other_prs": 371,
+              "gap_points": 10.8,
+              "gap_interval_95": [
+                5.6,
+                15.7
+              ]
+            },
+            "leave_one_author_out": {
+              "authors": 84,
+              "min_gap_points": 8.8,
+              "max_gap_points": 12.3,
+              "sign_changes": 0
+            },
+            "within_author": {
+              "authors_with_both": 7,
+              "weighted_gap_points": 20.4
+            }
+          }
+        }
+      },
+      "disclosure_prompt": null,
+      "repository": {
+        "repo": "bitcoin/bitcoin",
+        "owner_type": "Organization",
+        "stars": 92603,
+        "min_stars": 10,
+        "significant": true,
+        "reasons": [
+          "org_owned",
+          "stars>=10"
+        ],
+        "source": "snapshot"
       }
     },
     {
@@ -447,13 +571,13 @@
         "seed": null,
         "source": "snapshot",
         "note": "Complete census of pull requests merged in the window.",
-        "population_closed_unmerged_prs": 217,
-        "sampled_closed_unmerged_prs": 217,
+        "population_closed_unmerged_prs": 216,
+        "sampled_closed_unmerged_prs": 216,
         "closed_unmerged_selection": "census",
         "repository": {
           "repo": "modelcontextprotocol/servers",
           "owner_type": "Organization",
-          "stars": 93311,
+          "stars": 93344,
           "min_stars": 10,
           "significant": true,
           "reasons": [
@@ -474,18 +598,21 @@
       "agent_marked": {
         "merged_prs": 462,
         "small_group": false,
-        "human_review_count": 1,
-        "human_review_pct": 0.2,
+        "human_review_count": 0,
+        "human_review_pct": 0.0,
+        "any_human_review_count": 0,
+        "any_human_review_pct": 0.0,
+        "formal_review_only_after_merge_count": 1,
         "human_approval_count": 0,
         "human_approval_pct": 0.0,
         "comment_review_signal_count": 0,
         "comment_review_signal_pct": 0.0,
         "median_human_reviews": 0.0,
         "median_hours_to_merge": 0.907,
-        "reviewed_prs": 1,
-        "unreviewed_prs": 461,
-        "median_hours_to_merge_reviewed": 0.201,
-        "median_hours_to_merge_unreviewed": 0.912,
+        "reviewed_prs": 0,
+        "unreviewed_prs": 462,
+        "median_hours_to_merge_reviewed": null,
+        "median_hours_to_merge_unreviewed": 0.907,
         "reviewed_hours_small_group": true,
         "unreviewed_hours_small_group": false,
         "bot_merged_count": 0,
@@ -504,7 +631,7 @@
           "xs": {
             "merged_prs": 31,
             "median_review_comments_per_100_lines": 0.0,
-            "human_review_pct": 3.2,
+            "human_review_pct": 0.0,
             "small_group": false
           },
           "s": {
@@ -538,6 +665,9 @@
         "small_group": true,
         "human_review_count": 0,
         "human_review_pct": null,
+        "any_human_review_count": 0,
+        "any_human_review_pct": null,
+        "formal_review_only_after_merge_count": 0,
         "human_approval_count": 0,
         "human_approval_pct": null,
         "comment_review_signal_count": 0,
@@ -598,18 +728,21 @@
       "all": {
         "merged_prs": 462,
         "small_group": false,
-        "human_review_count": 1,
-        "human_review_pct": 0.2,
+        "human_review_count": 0,
+        "human_review_pct": 0.0,
+        "any_human_review_count": 0,
+        "any_human_review_pct": 0.0,
+        "formal_review_only_after_merge_count": 1,
         "human_approval_count": 0,
         "human_approval_pct": 0.0,
         "comment_review_signal_count": 0,
         "comment_review_signal_pct": 0.0,
         "median_human_reviews": 0.0,
         "median_hours_to_merge": 0.907,
-        "reviewed_prs": 1,
-        "unreviewed_prs": 461,
-        "median_hours_to_merge_reviewed": 0.201,
-        "median_hours_to_merge_unreviewed": 0.912,
+        "reviewed_prs": 0,
+        "unreviewed_prs": 462,
+        "median_hours_to_merge_reviewed": null,
+        "median_hours_to_merge_unreviewed": 0.907,
         "reviewed_hours_small_group": true,
         "unreviewed_hours_small_group": false,
         "bot_merged_count": 0,
@@ -628,7 +761,7 @@
           "xs": {
             "merged_prs": 31,
             "median_review_comments_per_100_lines": 0.0,
-            "human_review_pct": 3.2,
+            "human_review_pct": 0.0,
             "small_group": false
           },
           "s": {
@@ -662,6 +795,9 @@
         "small_group": false,
         "human_review_count": 0,
         "human_review_pct": 0.0,
+        "any_human_review_count": 0,
+        "any_human_review_pct": 0.0,
+        "formal_review_only_after_merge_count": 0,
         "human_approval_count": 0,
         "human_approval_pct": 0.0,
         "comment_review_signal_count": 0,
@@ -719,18 +855,6 @@
           }
         }
       },
-      "repository": {
-        "repo": "modelcontextprotocol/servers",
-        "owner_type": "Organization",
-        "stars": 93311,
-        "min_stars": 10,
-        "significant": true,
-        "reasons": [
-          "org_owned",
-          "stars>=10"
-        ],
-        "source": "snapshot"
-      },
       "agent_breakdown": {
         "agent_marked_prs": 462,
         "agents": {
@@ -742,8 +866,8 @@
               "body_marker": 460,
               "commit_trailer": 2
             },
-            "human_review_pct": 0.2,
-            "human_review_count": 1,
+            "human_review_pct": 0.0,
+            "human_review_count": 0,
             "median_hours_to_merge": 0.907
           },
           "Codex": {
@@ -814,26 +938,78 @@
         "excluded_unmerged_spam": 0,
         "excluded_unmerged_other": 4,
         "agent_marked": {
-          "settled_prs": 525,
+          "settled_prs": 528,
           "merged_prs": 462,
-          "closed_unmerged_prs": 63,
-          "merge_rate_pct": 88.0,
+          "closed_unmerged_prs": 66,
+          "merge_rate_pct": 87.5,
           "small_group": false
         },
         "not_agent_marked": {
-          "settled_prs": 150,
+          "settled_prs": 146,
           "merged_prs": 0,
-          "closed_unmerged_prs": 150,
+          "closed_unmerged_prs": 146,
           "merge_rate_pct": 0.0,
           "small_group": false
         },
         "all": {
-          "settled_prs": 675,
+          "settled_prs": 674,
           "merged_prs": 462,
-          "closed_unmerged_prs": 213,
-          "merge_rate_pct": 68.4,
+          "closed_unmerged_prs": 212,
+          "merge_rate_pct": 68.5,
           "small_group": false
         }
+      },
+      "comparison": {
+        "opened_since": null,
+        "comparable": false,
+        "not_comparable_reason": "one of the two groups is empty",
+        "marked": {
+          "prs": 462,
+          "authors": 1,
+          "top_author_prs": 462,
+          "top_author_share_pct": 100.0,
+          "summary": {
+            "any_human_review_count": 0,
+            "any_human_review_pct": 0.0,
+            "human_review_count": 0,
+            "human_review_pct": 0.0,
+            "median_hours_to_merge": 0.907,
+            "median_hours_to_merge_reviewed": null,
+            "median_hours_to_merge_unreviewed": 0.907
+          }
+        },
+        "other": {
+          "prs": 0,
+          "authors": 0,
+          "top_author_prs": 0,
+          "top_author_share_pct": null,
+          "summary": {
+            "any_human_review_count": 0,
+            "any_human_review_pct": null,
+            "human_review_count": 0,
+            "human_review_pct": null,
+            "median_hours_to_merge": null,
+            "median_hours_to_merge_reviewed": null,
+            "median_hours_to_merge_unreviewed": null
+          }
+        },
+        "gaps": {
+          "any_human_review": null,
+          "formal_human_review": null
+        }
+      },
+      "disclosure_prompt": null,
+      "repository": {
+        "repo": "modelcontextprotocol/servers",
+        "owner_type": "Organization",
+        "stars": 93344,
+        "min_stars": 10,
+        "significant": true,
+        "reasons": [
+          "org_owned",
+          "stars>=10"
+        ],
+        "source": "snapshot"
       }
     },
     {
@@ -857,7 +1033,7 @@
         "repository": {
           "repo": "python/cpython",
           "owner_type": "Organization",
-          "stars": 77043,
+          "stars": 77098,
           "min_stars": 10,
           "significant": true,
           "reasons": [
@@ -873,128 +1049,134 @@
       "excluded_automation": 11,
       "merged_prs": 1647,
       "small_group": false,
-      "agent_marked_prs": 334,
-      "agent_marked_pct": 20.3,
+      "agent_marked_prs": 383,
+      "agent_marked_pct": 23.3,
       "agent_marked": {
-        "merged_prs": 334,
+        "merged_prs": 383,
         "small_group": false,
-        "human_review_count": 206,
-        "human_review_pct": 61.7,
-        "human_approval_count": 189,
-        "human_approval_pct": 56.6,
-        "comment_review_signal_count": 111,
-        "comment_review_signal_pct": 33.2,
+        "human_review_count": 247,
+        "human_review_pct": 64.5,
+        "any_human_review_count": 248,
+        "any_human_review_pct": 64.8,
+        "formal_review_only_after_merge_count": 5,
+        "human_approval_count": 229,
+        "human_approval_pct": 59.8,
+        "comment_review_signal_count": 137,
+        "comment_review_signal_pct": 35.8,
         "median_human_reviews": 1.0,
-        "median_hours_to_merge": 118.216,
-        "reviewed_prs": 206,
-        "unreviewed_prs": 128,
-        "median_hours_to_merge_reviewed": 142.603,
+        "median_hours_to_merge": 112.692,
+        "reviewed_prs": 247,
+        "unreviewed_prs": 136,
+        "median_hours_to_merge_reviewed": 118.365,
         "median_hours_to_merge_unreviewed": 104.479,
         "reviewed_hours_small_group": false,
         "unreviewed_hours_small_group": false,
         "bot_merged_count": 0,
         "bot_merged_pct": 0.0,
-        "human_merged_prs": 334,
-        "self_merged_count": 223,
-        "self_merged_pct": 66.8,
+        "human_merged_prs": 383,
+        "self_merged_count": 233,
+        "self_merged_pct": 60.8,
         "median_review_comments_per_100_lines": 0.0,
         "test_touch_available": true,
-        "test_touch_known_prs": 334,
-        "test_touch_count": 251,
-        "test_touch_pct": 75.1,
+        "test_touch_known_prs": 383,
+        "test_touch_count": 279,
+        "test_touch_pct": 72.8,
         "test_touch_unknown_prs": 0,
         "files_truncated_prs": 0,
         "size_buckets": {
           "xs": {
-            "merged_prs": 43,
+            "merged_prs": 55,
             "median_review_comments_per_100_lines": 0.0,
-            "human_review_pct": 69.8,
+            "human_review_pct": 74.5,
             "small_group": false
           },
           "s": {
-            "merged_prs": 132,
+            "merged_prs": 152,
             "median_review_comments_per_100_lines": 0.0,
-            "human_review_pct": 53.8,
+            "human_review_pct": 56.6,
             "small_group": false
           },
           "m": {
-            "merged_prs": 106,
+            "merged_prs": 120,
             "median_review_comments_per_100_lines": 0.0,
-            "human_review_pct": 62.3,
+            "human_review_pct": 65.0,
             "small_group": false
           },
           "l": {
-            "merged_prs": 37,
-            "median_review_comments_per_100_lines": 0.44,
-            "human_review_pct": 73.0,
+            "merged_prs": 39,
+            "median_review_comments_per_100_lines": 0.47,
+            "human_review_pct": 74.4,
             "small_group": false
           },
           "xl": {
-            "merged_prs": 16,
-            "median_review_comments_per_100_lines": 0.16,
-            "human_review_pct": 75.0,
+            "merged_prs": 17,
+            "median_review_comments_per_100_lines": 0.18,
+            "human_review_pct": 76.5,
             "small_group": true
           }
         }
       },
       "not_agent_marked": {
-        "merged_prs": 1313,
+        "merged_prs": 1264,
         "small_group": false,
-        "human_review_count": 1012,
-        "human_review_pct": 77.1,
-        "human_approval_count": 916,
-        "human_approval_pct": 69.8,
-        "comment_review_signal_count": 552,
-        "comment_review_signal_pct": 42.0,
+        "human_review_count": 960,
+        "human_review_pct": 75.9,
+        "any_human_review_count": 960,
+        "any_human_review_pct": 75.9,
+        "formal_review_only_after_merge_count": 6,
+        "human_approval_count": 872,
+        "human_approval_pct": 69.0,
+        "comment_review_signal_count": 509,
+        "comment_review_signal_pct": 40.3,
         "median_human_reviews": 1.0,
-        "median_hours_to_merge": 47.756,
-        "reviewed_prs": 1012,
-        "unreviewed_prs": 301,
-        "median_hours_to_merge_reviewed": 88.002,
-        "median_hours_to_merge_unreviewed": 14.014,
+        "median_hours_to_merge": 46.412,
+        "reviewed_prs": 960,
+        "unreviewed_prs": 304,
+        "median_hours_to_merge_reviewed": 88.893,
+        "median_hours_to_merge_unreviewed": 13.841,
         "reviewed_hours_small_group": false,
         "unreviewed_hours_small_group": false,
         "bot_merged_count": 0,
         "bot_merged_pct": 0.0,
-        "human_merged_prs": 1313,
-        "self_merged_count": 539,
-        "self_merged_pct": 41.1,
+        "human_merged_prs": 1264,
+        "self_merged_count": 529,
+        "self_merged_pct": 41.9,
         "median_review_comments_per_100_lines": 0.0,
         "test_touch_available": true,
-        "test_touch_known_prs": 1313,
-        "test_touch_count": 701,
-        "test_touch_pct": 53.4,
+        "test_touch_known_prs": 1264,
+        "test_touch_count": 673,
+        "test_touch_pct": 53.2,
         "test_touch_unknown_prs": 0,
         "files_truncated_prs": 0,
         "size_buckets": {
           "xs": {
-            "merged_prs": 304,
+            "merged_prs": 292,
             "median_review_comments_per_100_lines": 0.0,
-            "human_review_pct": 74.7,
+            "human_review_pct": 73.3,
             "small_group": false
           },
           "s": {
-            "merged_prs": 516,
+            "merged_prs": 496,
             "median_review_comments_per_100_lines": 0.0,
-            "human_review_pct": 75.8,
+            "human_review_pct": 74.8,
             "small_group": false
           },
           "m": {
-            "merged_prs": 373,
-            "median_review_comments_per_100_lines": 0.99,
-            "human_review_pct": 79.4,
+            "merged_prs": 359,
+            "median_review_comments_per_100_lines": 0.76,
+            "human_review_pct": 78.3,
             "small_group": false
           },
           "l": {
-            "merged_prs": 68,
-            "median_review_comments_per_100_lines": 0.7949999999999999,
-            "human_review_pct": 82.4,
+            "merged_prs": 66,
+            "median_review_comments_per_100_lines": 0.5900000000000001,
+            "human_review_pct": 80.3,
             "small_group": false
           },
           "xl": {
-            "merged_prs": 52,
-            "median_review_comments_per_100_lines": 0.19,
-            "human_review_pct": 80.8,
+            "merged_prs": 51,
+            "median_review_comments_per_100_lines": 0.17,
+            "human_review_pct": 80.4,
             "small_group": false
           }
         }
@@ -1002,18 +1184,21 @@
       "all": {
         "merged_prs": 1647,
         "small_group": false,
-        "human_review_count": 1218,
-        "human_review_pct": 74.0,
-        "human_approval_count": 1105,
-        "human_approval_pct": 67.1,
-        "comment_review_signal_count": 663,
-        "comment_review_signal_pct": 40.3,
+        "human_review_count": 1207,
+        "human_review_pct": 73.3,
+        "any_human_review_count": 1208,
+        "any_human_review_pct": 73.3,
+        "formal_review_only_after_merge_count": 11,
+        "human_approval_count": 1101,
+        "human_approval_pct": 66.8,
+        "comment_review_signal_count": 646,
+        "comment_review_signal_pct": 39.2,
         "median_human_reviews": 1.0,
         "median_hours_to_merge": 67.764,
-        "reviewed_prs": 1218,
-        "unreviewed_prs": 429,
-        "median_hours_to_merge_reviewed": 97.49,
-        "median_hours_to_merge_unreviewed": 20.209,
+        "reviewed_prs": 1207,
+        "unreviewed_prs": 440,
+        "median_hours_to_merge_reviewed": 97.472,
+        "median_hours_to_merge_unreviewed": 20.244,
         "reviewed_hours_small_group": false,
         "unreviewed_hours_small_group": false,
         "bot_merged_count": 0,
@@ -1032,25 +1217,25 @@
           "xs": {
             "merged_prs": 347,
             "median_review_comments_per_100_lines": 0.0,
-            "human_review_pct": 74.1,
+            "human_review_pct": 73.5,
             "small_group": false
           },
           "s": {
             "merged_prs": 648,
             "median_review_comments_per_100_lines": 0.0,
-            "human_review_pct": 71.3,
+            "human_review_pct": 70.5,
             "small_group": false
           },
           "m": {
             "merged_prs": 479,
             "median_review_comments_per_100_lines": 0.0,
-            "human_review_pct": 75.6,
+            "human_review_pct": 74.9,
             "small_group": false
           },
           "l": {
             "merged_prs": 105,
-            "median_review_comments_per_100_lines": 0.62,
-            "human_review_pct": 79.0,
+            "median_review_comments_per_100_lines": 0.49,
+            "human_review_pct": 78.1,
             "small_group": false
           },
           "xl": {
@@ -1064,18 +1249,21 @@
       "excluded": {
         "merged_prs": 2202,
         "small_group": false,
-        "human_review_count": 382,
-        "human_review_pct": 17.3,
+        "human_review_count": 378,
+        "human_review_pct": 17.2,
+        "any_human_review_count": 379,
+        "any_human_review_pct": 17.2,
+        "formal_review_only_after_merge_count": 4,
         "human_approval_count": 364,
         "human_approval_pct": 16.5,
-        "comment_review_signal_count": 29,
-        "comment_review_signal_pct": 1.3,
+        "comment_review_signal_count": 24,
+        "comment_review_signal_pct": 1.1,
         "median_human_reviews": 0.0,
         "median_hours_to_merge": 0.96,
-        "reviewed_prs": 382,
-        "unreviewed_prs": 1820,
-        "median_hours_to_merge_reviewed": 1.769,
-        "median_hours_to_merge_unreviewed": 0.875,
+        "reviewed_prs": 378,
+        "unreviewed_prs": 1824,
+        "median_hours_to_merge_reviewed": 1.715,
+        "median_hours_to_merge_unreviewed": 0.886,
         "reviewed_hours_small_group": false,
         "unreviewed_hours_small_group": false,
         "bot_merged_count": 0,
@@ -1106,7 +1294,7 @@
           "m": {
             "merged_prs": 586,
             "median_review_comments_per_100_lines": 0.0,
-            "human_review_pct": 20.1,
+            "human_review_pct": 19.6,
             "small_group": false
           },
           "l": {
@@ -1118,43 +1306,31 @@
           "xl": {
             "merged_prs": 64,
             "median_review_comments_per_100_lines": 0.0,
-            "human_review_pct": 14.1,
+            "human_review_pct": 12.5,
             "small_group": false
           }
         }
       },
-      "repository": {
-        "repo": "python/cpython",
-        "owner_type": "Organization",
-        "stars": 77043,
-        "min_stars": 10,
-        "significant": true,
-        "reasons": [
-          "org_owned",
-          "stars>=10"
-        ],
-        "source": "snapshot"
-      },
       "agent_breakdown": {
-        "agent_marked_prs": 334,
+        "agent_marked_prs": 383,
         "agents": {
           "Claude Code": {
             "merged_prs": 311,
             "small_group": false,
-            "share_of_agent_marked_pct": 93.1,
+            "share_of_agent_marked_pct": 81.2,
             "signal_reliability": {
               "body_marker": 169,
               "commit_trailer": 128,
               "branch_prefix": 14
             },
-            "human_review_pct": 60.5,
-            "human_review_count": 188,
+            "human_review_pct": 59.2,
+            "human_review_count": 184,
             "median_hours_to_merge": 114.748
           },
           "Codex": {
             "merged_prs": 18,
             "small_group": true,
-            "share_of_agent_marked_pct": 5.4,
+            "share_of_agent_marked_pct": 4.7,
             "signal_reliability": {
               "branch_prefix": 17,
               "commit_trailer": 1
@@ -1175,7 +1351,7 @@
           "Copilot": {
             "merged_prs": 3,
             "small_group": true,
-            "share_of_agent_marked_pct": 0.9,
+            "share_of_agent_marked_pct": 0.8,
             "signal_reliability": {
               "body_marker": 2,
               "commit_trailer": 1
@@ -1194,15 +1370,16 @@
             "median_hours_to_merge": null
           },
           "other/unspecified AI disclosure": {
-            "merged_prs": 2,
-            "small_group": true,
-            "share_of_agent_marked_pct": 0.6,
+            "merged_prs": 51,
+            "small_group": false,
+            "share_of_agent_marked_pct": 13.3,
             "signal_reliability": {
+              "self_reported_disclosure": 49,
               "body_marker": 2
             },
-            "human_review_pct": 100.0,
-            "human_review_count": 2,
-            "median_hours_to_merge": 940.935
+            "human_review_pct": 92.2,
+            "human_review_count": 47,
+            "median_hours_to_merge": 90.069
           }
         },
         "signal_reliability_counts": {
@@ -1210,9 +1387,9 @@
           "branch_prefix": 31,
           "body_marker": 173,
           "commit_trailer": 130,
-          "self_reported_disclosure": 0
+          "self_reported_disclosure": 49
         },
-        "disclosure_note": "Marks whose strongest public signal is a self-reported AI-use disclosure are labeled other/unspecified AI disclosure. 0 of 334 agent-marked pull requests in this repository are disclosure-only.",
+        "disclosure_note": "Marks whose strongest public signal is a self-reported AI-use disclosure are labeled other/unspecified AI disclosure. 49 of 383 agent-marked pull requests in this repository are disclosure-only.",
         "reliability_order": [
           "exact_bot_or_app",
           "branch_prefix",
@@ -1227,17 +1404,17 @@
         "excluded_unmerged_spam": 1,
         "excluded_unmerged_other": 48,
         "agent_marked": {
-          "settled_prs": 385,
-          "merged_prs": 334,
-          "closed_unmerged_prs": 51,
-          "merge_rate_pct": 86.8,
+          "settled_prs": 493,
+          "merged_prs": 383,
+          "closed_unmerged_prs": 110,
+          "merge_rate_pct": 77.7,
           "small_group": false
         },
         "not_agent_marked": {
-          "settled_prs": 1757,
-          "merged_prs": 1313,
-          "closed_unmerged_prs": 444,
-          "merge_rate_pct": 74.7,
+          "settled_prs": 1649,
+          "merged_prs": 1264,
+          "closed_unmerged_prs": 385,
+          "merge_rate_pct": 76.7,
           "small_group": false
         },
         "all": {
@@ -1247,6 +1424,128 @@
           "merge_rate_pct": 76.9,
           "small_group": false
         }
+      },
+      "comparison": {
+        "opened_since": null,
+        "comparable": true,
+        "not_comparable_reason": null,
+        "marked": {
+          "prs": 383,
+          "authors": 96,
+          "top_author_prs": 125,
+          "top_author_share_pct": 32.6,
+          "summary": {
+            "any_human_review_count": 248,
+            "any_human_review_pct": 64.8,
+            "human_review_count": 247,
+            "human_review_pct": 64.5,
+            "median_hours_to_merge": 112.692,
+            "median_hours_to_merge_reviewed": 118.365,
+            "median_hours_to_merge_unreviewed": 104.479
+          }
+        },
+        "other": {
+          "prs": 1264,
+          "authors": 330,
+          "top_author_prs": 129,
+          "top_author_share_pct": 10.2,
+          "summary": {
+            "any_human_review_count": 960,
+            "any_human_review_pct": 75.9,
+            "human_review_count": 960,
+            "human_review_pct": 75.9,
+            "median_hours_to_merge": 46.412,
+            "median_hours_to_merge_reviewed": 88.893,
+            "median_hours_to_merge_unreviewed": 13.841
+          }
+        },
+        "gaps": {
+          "any_human_review": {
+            "gap_points": -11.2,
+            "gap_interval_95": [
+              -32.2,
+              16.6
+            ],
+            "marked_rate_interval_95": [
+              45.8,
+              90.3
+            ],
+            "other_rate_interval_95": [
+              65.6,
+              87.6
+            ],
+            "without_top_marked_author": {
+              "marked_pct": 83.3,
+              "marked_prs": 258,
+              "other_pct": 76.7,
+              "other_prs": 1240,
+              "gap_points": 6.6,
+              "gap_interval_95": [
+                -8.0,
+                19.7
+              ]
+            },
+            "leave_one_author_out": {
+              "authors": 387,
+              "min_gap_points": -16.0,
+              "max_gap_points": 6.6,
+              "sign_changes": 1
+            },
+            "within_author": {
+              "authors_with_both": 39,
+              "weighted_gap_points": -3.3
+            }
+          },
+          "formal_human_review": {
+            "gap_points": -11.5,
+            "gap_interval_95": [
+              -32.7,
+              16.6
+            ],
+            "marked_rate_interval_95": [
+              45.3,
+              90.3
+            ],
+            "other_rate_interval_95": [
+              65.6,
+              87.6
+            ],
+            "without_top_marked_author": {
+              "marked_pct": 83.3,
+              "marked_prs": 258,
+              "other_pct": 76.7,
+              "other_prs": 1240,
+              "gap_points": 6.6,
+              "gap_interval_95": [
+                -8.0,
+                19.7
+              ]
+            },
+            "leave_one_author_out": {
+              "authors": 387,
+              "min_gap_points": -16.3,
+              "max_gap_points": 6.6,
+              "sign_changes": 1
+            },
+            "within_author": {
+              "authors_with_both": 39,
+              "weighted_gap_points": -3.5
+            }
+          }
+        }
+      },
+      "disclosure_prompt": null,
+      "repository": {
+        "repo": "python/cpython",
+        "owner_type": "Organization",
+        "stars": 77098,
+        "min_stars": 10,
+        "significant": true,
+        "reasons": [
+          "org_owned",
+          "stars>=10"
+        ],
+        "source": "snapshot"
       }
     },
     {
@@ -1270,7 +1569,7 @@
         "repository": {
           "repo": "kubernetes/kubernetes",
           "owner_type": "Organization",
-          "stars": 128036,
+          "stars": 128092,
           "min_stars": 10,
           "significant": true,
           "reasons": [
@@ -1286,128 +1585,134 @@
       "excluded_automation": 0,
       "merged_prs": 1123,
       "small_group": false,
-      "agent_marked_prs": 701,
-      "agent_marked_pct": 62.4,
+      "agent_marked_prs": 756,
+      "agent_marked_pct": 67.3,
       "agent_marked": {
-        "merged_prs": 701,
+        "merged_prs": 756,
         "small_group": false,
-        "human_review_count": 458,
-        "human_review_pct": 65.3,
-        "human_approval_count": 188,
-        "human_approval_pct": 26.8,
-        "comment_review_signal_count": 652,
-        "comment_review_signal_pct": 93.0,
+        "human_review_count": 498,
+        "human_review_pct": 65.9,
+        "any_human_review_count": 756,
+        "any_human_review_pct": 100.0,
+        "formal_review_only_after_merge_count": 4,
+        "human_approval_count": 196,
+        "human_approval_pct": 25.9,
+        "comment_review_signal_count": 700,
+        "comment_review_signal_pct": 92.6,
         "median_human_reviews": 1.0,
-        "median_hours_to_merge": 57.73,
-        "reviewed_prs": 458,
-        "unreviewed_prs": 243,
-        "median_hours_to_merge_reviewed": 145.759,
-        "median_hours_to_merge_unreviewed": 5.855,
+        "median_hours_to_merge": 72.968,
+        "reviewed_prs": 498,
+        "unreviewed_prs": 258,
+        "median_hours_to_merge_reviewed": 164.618,
+        "median_hours_to_merge_unreviewed": 7.014,
         "reviewed_hours_small_group": false,
         "unreviewed_hours_small_group": false,
-        "bot_merged_count": 701,
+        "bot_merged_count": 756,
         "bot_merged_pct": 100.0,
         "human_merged_prs": 0,
         "self_merged_count": 0,
         "self_merged_pct": null,
-        "median_review_comments_per_100_lines": 0.17,
+        "median_review_comments_per_100_lines": 0.325,
         "test_touch_available": true,
-        "test_touch_known_prs": 701,
-        "test_touch_count": 600,
-        "test_touch_pct": 85.6,
-        "test_touch_unknown_prs": 0,
-        "files_truncated_prs": 0,
-        "size_buckets": {
-          "xs": {
-            "merged_prs": 66,
-            "median_review_comments_per_100_lines": 0.0,
-            "human_review_pct": 59.1,
-            "small_group": false
-          },
-          "s": {
-            "merged_prs": 143,
-            "median_review_comments_per_100_lines": 0.0,
-            "human_review_pct": 53.1,
-            "small_group": false
-          },
-          "m": {
-            "merged_prs": 222,
-            "median_review_comments_per_100_lines": 0.0,
-            "human_review_pct": 61.7,
-            "small_group": false
-          },
-          "l": {
-            "merged_prs": 137,
-            "median_review_comments_per_100_lines": 1.3,
-            "human_review_pct": 71.5,
-            "small_group": false
-          },
-          "xl": {
-            "merged_prs": 133,
-            "median_review_comments_per_100_lines": 1.04,
-            "human_review_pct": 81.2,
-            "small_group": false
-          }
-        }
-      },
-      "not_agent_marked": {
-        "merged_prs": 422,
-        "small_group": false,
-        "human_review_count": 307,
-        "human_review_pct": 72.7,
-        "human_approval_count": 136,
-        "human_approval_pct": 32.2,
-        "comment_review_signal_count": 381,
-        "comment_review_signal_pct": 90.3,
-        "median_human_reviews": 1.0,
-        "median_hours_to_merge": 290.628,
-        "reviewed_prs": 307,
-        "unreviewed_prs": 115,
-        "median_hours_to_merge_reviewed": 467.597,
-        "median_hours_to_merge_unreviewed": 20.271,
-        "reviewed_hours_small_group": false,
-        "unreviewed_hours_small_group": false,
-        "bot_merged_count": 422,
-        "bot_merged_pct": 100.0,
-        "human_merged_prs": 0,
-        "self_merged_count": 0,
-        "self_merged_pct": null,
-        "median_review_comments_per_100_lines": 0.605,
-        "test_touch_available": true,
-        "test_touch_known_prs": 422,
-        "test_touch_count": 339,
-        "test_touch_pct": 80.3,
+        "test_touch_known_prs": 756,
+        "test_touch_count": 652,
+        "test_touch_pct": 86.2,
         "test_touch_unknown_prs": 0,
         "files_truncated_prs": 0,
         "size_buckets": {
           "xs": {
             "merged_prs": 68,
             "median_review_comments_per_100_lines": 0.0,
-            "human_review_pct": 57.4,
+            "human_review_pct": 58.8,
             "small_group": false
           },
           "s": {
-            "merged_prs": 92,
+            "merged_prs": 150,
             "median_review_comments_per_100_lines": 0.0,
-            "human_review_pct": 67.4,
+            "human_review_pct": 53.3,
             "small_group": false
           },
           "m": {
-            "merged_prs": 109,
-            "median_review_comments_per_100_lines": 1.43,
-            "human_review_pct": 68.8,
+            "merged_prs": 235,
+            "median_review_comments_per_100_lines": 0.0,
+            "human_review_pct": 61.3,
             "small_group": false
           },
           "l": {
-            "merged_prs": 72,
-            "median_review_comments_per_100_lines": 1.83,
-            "human_review_pct": 83.3,
+            "merged_prs": 149,
+            "median_review_comments_per_100_lines": 1.42,
+            "human_review_pct": 72.5,
             "small_group": false
           },
           "xl": {
-            "merged_prs": 81,
-            "median_review_comments_per_100_lines": 1.11,
-            "human_review_pct": 87.7,
+            "merged_prs": 154,
+            "median_review_comments_per_100_lines": 1.0750000000000002,
+            "human_review_pct": 81.8,
+            "small_group": false
+          }
+        }
+      },
+      "not_agent_marked": {
+        "merged_prs": 367,
+        "small_group": false,
+        "human_review_count": 263,
+        "human_review_pct": 71.7,
+        "any_human_review_count": 367,
+        "any_human_review_pct": 100.0,
+        "formal_review_only_after_merge_count": 0,
+        "human_approval_count": 126,
+        "human_approval_pct": 34.3,
+        "comment_review_signal_count": 322,
+        "comment_review_signal_pct": 87.7,
+        "median_human_reviews": 1.0,
+        "median_hours_to_merge": 227.974,
+        "reviewed_prs": 263,
+        "unreviewed_prs": 104,
+        "median_hours_to_merge_reviewed": 434.426,
+        "median_hours_to_merge_unreviewed": 20.178,
+        "reviewed_hours_small_group": false,
+        "unreviewed_hours_small_group": false,
+        "bot_merged_count": 367,
+        "bot_merged_pct": 100.0,
+        "human_merged_prs": 0,
+        "self_merged_count": 0,
+        "self_merged_pct": null,
+        "median_review_comments_per_100_lines": 0.04,
+        "test_touch_available": true,
+        "test_touch_known_prs": 367,
+        "test_touch_count": 287,
+        "test_touch_pct": 78.2,
+        "test_touch_unknown_prs": 0,
+        "files_truncated_prs": 0,
+        "size_buckets": {
+          "xs": {
+            "merged_prs": 66,
+            "median_review_comments_per_100_lines": 0.0,
+            "human_review_pct": 57.6,
+            "small_group": false
+          },
+          "s": {
+            "merged_prs": 85,
+            "median_review_comments_per_100_lines": 0.0,
+            "human_review_pct": 67.1,
+            "small_group": false
+          },
+          "m": {
+            "merged_prs": 96,
+            "median_review_comments_per_100_lines": 1.41,
+            "human_review_pct": 69.8,
+            "small_group": false
+          },
+          "l": {
+            "merged_prs": 60,
+            "median_review_comments_per_100_lines": 1.545,
+            "human_review_pct": 81.7,
+            "small_group": false
+          },
+          "xl": {
+            "merged_prs": 60,
+            "median_review_comments_per_100_lines": 1.0550000000000002,
+            "human_review_pct": 86.7,
             "small_group": false
           }
         }
@@ -1415,18 +1720,21 @@
       "all": {
         "merged_prs": 1123,
         "small_group": false,
-        "human_review_count": 765,
-        "human_review_pct": 68.1,
-        "human_approval_count": 324,
-        "human_approval_pct": 28.9,
-        "comment_review_signal_count": 1033,
-        "comment_review_signal_pct": 92.0,
+        "human_review_count": 761,
+        "human_review_pct": 67.8,
+        "any_human_review_count": 1123,
+        "any_human_review_pct": 100.0,
+        "formal_review_only_after_merge_count": 4,
+        "human_approval_count": 322,
+        "human_approval_pct": 28.7,
+        "comment_review_signal_count": 1022,
+        "comment_review_signal_pct": 91.0,
         "median_human_reviews": 1.0,
         "median_hours_to_merge": 105.954,
-        "reviewed_prs": 765,
-        "unreviewed_prs": 358,
-        "median_hours_to_merge_reviewed": 218.155,
-        "median_hours_to_merge_unreviewed": 11.577,
+        "reviewed_prs": 761,
+        "unreviewed_prs": 362,
+        "median_hours_to_merge_reviewed": 219.804,
+        "median_hours_to_merge_unreviewed": 11.732,
         "reviewed_hours_small_group": false,
         "unreviewed_hours_small_group": false,
         "bot_merged_count": 1123,
@@ -1434,7 +1742,7 @@
         "human_merged_prs": 0,
         "self_merged_count": 0,
         "self_merged_pct": null,
-        "median_review_comments_per_100_lines": 0.32,
+        "median_review_comments_per_100_lines": 0.24,
         "test_touch_available": true,
         "test_touch_known_prs": 1123,
         "test_touch_count": 939,
@@ -1451,25 +1759,25 @@
           "s": {
             "merged_prs": 235,
             "median_review_comments_per_100_lines": 0.0,
-            "human_review_pct": 58.7,
+            "human_review_pct": 58.3,
             "small_group": false
           },
           "m": {
             "merged_prs": 331,
-            "median_review_comments_per_100_lines": 0.67,
-            "human_review_pct": 64.0,
+            "median_review_comments_per_100_lines": 0.54,
+            "human_review_pct": 63.7,
             "small_group": false
           },
           "l": {
             "merged_prs": 209,
             "median_review_comments_per_100_lines": 1.46,
-            "human_review_pct": 75.6,
+            "human_review_pct": 75.1,
             "small_group": false
           },
           "xl": {
             "merged_prs": 214,
             "median_review_comments_per_100_lines": 1.06,
-            "human_review_pct": 83.6,
+            "human_review_pct": 83.2,
             "small_group": false
           }
         }
@@ -1479,10 +1787,13 @@
         "small_group": false,
         "human_review_count": 63,
         "human_review_pct": 65.6,
+        "any_human_review_count": 96,
+        "any_human_review_pct": 100.0,
+        "formal_review_only_after_merge_count": 0,
         "human_approval_count": 54,
         "human_approval_pct": 56.2,
-        "comment_review_signal_count": 77,
-        "comment_review_signal_pct": 80.2,
+        "comment_review_signal_count": 75,
+        "comment_review_signal_pct": 78.1,
         "median_human_reviews": 1.0,
         "median_hours_to_merge": 175.315,
         "reviewed_prs": 63,
@@ -1536,36 +1847,24 @@
           }
         }
       },
-      "repository": {
-        "repo": "kubernetes/kubernetes",
-        "owner_type": "Organization",
-        "stars": 128036,
-        "min_stars": 10,
-        "significant": true,
-        "reasons": [
-          "org_owned",
-          "stars>=10"
-        ],
-        "source": "snapshot"
-      },
       "agent_breakdown": {
-        "agent_marked_prs": 701,
+        "agent_marked_prs": 756,
         "agents": {
           "Claude Code": {
             "merged_prs": 68,
             "small_group": false,
-            "share_of_agent_marked_pct": 9.7,
+            "share_of_agent_marked_pct": 9.0,
             "signal_reliability": {
               "body_marker": 68
             },
-            "human_review_pct": 76.5,
-            "human_review_count": 52,
+            "human_review_pct": 75.0,
+            "human_review_count": 51,
             "median_hours_to_merge": 107.817
           },
           "Codex": {
             "merged_prs": 4,
             "small_group": true,
-            "share_of_agent_marked_pct": 0.6,
+            "share_of_agent_marked_pct": 0.5,
             "signal_reliability": {
               "branch_prefix": 4
             },
@@ -1605,16 +1904,16 @@
             "median_hours_to_merge": null
           },
           "other/unspecified AI disclosure": {
-            "merged_prs": 626,
+            "merged_prs": 681,
             "small_group": false,
-            "share_of_agent_marked_pct": 89.3,
+            "share_of_agent_marked_pct": 90.1,
             "signal_reliability": {
-              "self_reported_disclosure": 612,
+              "self_reported_disclosure": 667,
               "body_marker": 14
             },
-            "human_review_pct": 63.9,
-            "human_review_count": 400,
-            "median_hours_to_merge": 50.894
+            "human_review_pct": 64.8,
+            "human_review_count": 441,
+            "median_hours_to_merge": 69.613
           }
         },
         "signal_reliability_counts": {
@@ -1622,9 +1921,9 @@
           "branch_prefix": 5,
           "body_marker": 84,
           "commit_trailer": 0,
-          "self_reported_disclosure": 612
+          "self_reported_disclosure": 667
         },
-        "disclosure_note": "Marks whose strongest public signal is a self-reported AI-use disclosure are labeled other/unspecified AI disclosure. 612 of 701 agent-marked pull requests in this repository are disclosure-only.",
+        "disclosure_note": "Marks whose strongest public signal is a self-reported AI-use disclosure are labeled other/unspecified AI disclosure. 667 of 756 agent-marked pull requests in this repository are disclosure-only.",
         "reliability_order": [
           "exact_bot_or_app",
           "branch_prefix",
@@ -1639,17 +1938,17 @@
         "excluded_unmerged_spam": 0,
         "excluded_unmerged_other": 13,
         "agent_marked": {
-          "settled_prs": 859,
-          "merged_prs": 701,
-          "closed_unmerged_prs": 158,
-          "merge_rate_pct": 81.6,
+          "settled_prs": 957,
+          "merged_prs": 756,
+          "closed_unmerged_prs": 201,
+          "merge_rate_pct": 79.0,
           "small_group": false
         },
         "not_agent_marked": {
-          "settled_prs": 886,
-          "merged_prs": 422,
-          "closed_unmerged_prs": 464,
-          "merge_rate_pct": 47.6,
+          "settled_prs": 788,
+          "merged_prs": 367,
+          "closed_unmerged_prs": 421,
+          "merge_rate_pct": 46.6,
           "small_group": false
         },
         "all": {
@@ -1659,6 +1958,191 @@
           "merge_rate_pct": 64.4,
           "small_group": false
         }
+      },
+      "comparison": {
+        "opened_since": "2026-08-12T14:49:40Z",
+        "comparable": true,
+        "not_comparable_reason": null,
+        "marked": {
+          "prs": 733,
+          "authors": 203,
+          "top_author_prs": 156,
+          "top_author_share_pct": 21.3,
+          "summary": {
+            "any_human_review_count": 733,
+            "any_human_review_pct": 100.0,
+            "human_review_count": 476,
+            "human_review_pct": 64.9,
+            "median_hours_to_merge": 66.221,
+            "median_hours_to_merge_reviewed": 149.273,
+            "median_hours_to_merge_unreviewed": 6.988
+          }
+        },
+        "other": {
+          "prs": 307,
+          "authors": 107,
+          "top_author_prs": 20,
+          "top_author_share_pct": 6.5,
+          "summary": {
+            "any_human_review_count": 307,
+            "any_human_review_pct": 100.0,
+            "human_review_count": 206,
+            "human_review_pct": 67.1,
+            "median_hours_to_merge": 120.096,
+            "median_hours_to_merge_reviewed": 237.894,
+            "median_hours_to_merge_unreviewed": 20.099
+          }
+        },
+        "gaps": {
+          "any_human_review": {
+            "gap_points": 0.0,
+            "gap_interval_95": [
+              0.0,
+              0.0
+            ],
+            "marked_rate_interval_95": [
+              100.0,
+              100.0
+            ],
+            "other_rate_interval_95": [
+              100.0,
+              100.0
+            ],
+            "without_top_marked_author": {
+              "marked_pct": 100.0,
+              "marked_prs": 577,
+              "other_pct": 100.0,
+              "other_prs": 297,
+              "gap_points": 0.0,
+              "gap_interval_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "leave_one_author_out": {
+              "authors": 264,
+              "min_gap_points": 0.0,
+              "max_gap_points": 0.0,
+              "sign_changes": 0
+            },
+            "within_author": {
+              "authors_with_both": 46,
+              "weighted_gap_points": 0.0
+            }
+          },
+          "formal_human_review": {
+            "gap_points": -2.2,
+            "gap_interval_95": [
+              -17.6,
+              15.9
+            ],
+            "marked_rate_interval_95": [
+              48.4,
+              81.9
+            ],
+            "other_rate_interval_95": [
+              59.3,
+              74.5
+            ],
+            "without_top_marked_author": {
+              "marked_pct": 77.6,
+              "marked_prs": 577,
+              "other_pct": 68.4,
+              "other_prs": 297,
+              "gap_points": 9.3,
+              "gap_interval_95": [
+                0.5,
+                17.9
+              ]
+            },
+            "leave_one_author_out": {
+              "authors": 264,
+              "min_gap_points": -3.9,
+              "max_gap_points": 9.3,
+              "sign_changes": 1
+            },
+            "within_author": {
+              "authors_with_both": 46,
+              "weighted_gap_points": 7.6
+            }
+          }
+        }
+      },
+      "disclosure_prompt": {
+        "opened_since": "2026-08-12T14:49:40Z",
+        "merged_opened_before": 83,
+        "agent_marked": {
+          "merged_prs": 733,
+          "settled_prs": 915,
+          "merge_rate_pct": 80.1,
+          "any_human_review_count": 733,
+          "any_human_review_pct": 100.0,
+          "human_review_count": 476,
+          "human_review_pct": 64.9,
+          "median_hours_to_merge": 66.221,
+          "median_hours_to_merge_reviewed": 149.273,
+          "median_hours_to_merge_unreviewed": 6.988
+        },
+        "not_agent_marked": {
+          "merged_prs": 307,
+          "settled_prs": 421,
+          "merge_rate_pct": 72.9,
+          "any_human_review_count": 307,
+          "any_human_review_pct": 100.0,
+          "human_review_count": 206,
+          "human_review_pct": 67.1,
+          "median_hours_to_merge": 120.096,
+          "median_hours_to_merge_reviewed": 237.894,
+          "median_hours_to_merge_unreviewed": 20.099
+        },
+        "answered_yes": {
+          "merged_prs": 694,
+          "settled_prs": 842,
+          "merge_rate_pct": 82.4,
+          "any_human_review_count": 694,
+          "any_human_review_pct": 100.0,
+          "human_review_count": 450,
+          "human_review_pct": 64.8,
+          "median_hours_to_merge": 56.954,
+          "median_hours_to_merge_reviewed": 143.316,
+          "median_hours_to_merge_unreviewed": 6.095
+        },
+        "answered_no": {
+          "merged_prs": 108,
+          "settled_prs": 124,
+          "merge_rate_pct": 87.1,
+          "any_human_review_count": 108,
+          "any_human_review_pct": 100.0,
+          "human_review_count": 65,
+          "human_review_pct": 60.2,
+          "median_hours_to_merge": 33.672,
+          "median_hours_to_merge_reviewed": 168.015,
+          "median_hours_to_merge_unreviewed": 18.469
+        },
+        "unknown": {
+          "merged_prs": 238,
+          "settled_prs": 370,
+          "merge_rate_pct": 64.3,
+          "any_human_review_count": 238,
+          "any_human_review_pct": 100.0,
+          "human_review_count": 167,
+          "human_review_pct": 70.2,
+          "median_hours_to_merge": 193.812,
+          "median_hours_to_merge_reviewed": 341.85,
+          "median_hours_to_merge_unreviewed": 20.86
+        }
+      },
+      "repository": {
+        "repo": "kubernetes/kubernetes",
+        "owner_type": "Organization",
+        "stars": 128092,
+        "min_stars": 10,
+        "significant": true,
+        "reasons": [
+          "org_owned",
+          "stars>=10"
+        ],
+        "source": "snapshot"
       }
     },
     {
@@ -1682,7 +2166,7 @@
         "repository": {
           "repo": "cline/cline",
           "owner_type": "Organization",
-          "stars": 72448,
+          "stars": 72475,
           "min_stars": 10,
           "significant": true,
           "reasons": [
@@ -1698,35 +2182,38 @@
       "excluded_automation": 0,
       "merged_prs": 296,
       "small_group": false,
-      "agent_marked_prs": 23,
-      "agent_marked_pct": 7.8,
+      "agent_marked_prs": 26,
+      "agent_marked_pct": 8.8,
       "agent_marked": {
-        "merged_prs": 23,
+        "merged_prs": 26,
         "small_group": false,
-        "human_review_count": 15,
-        "human_review_pct": 65.2,
-        "human_approval_count": 15,
-        "human_approval_pct": 65.2,
+        "human_review_count": 18,
+        "human_review_pct": 69.2,
+        "any_human_review_count": 18,
+        "any_human_review_pct": 69.2,
+        "formal_review_only_after_merge_count": 0,
+        "human_approval_count": 18,
+        "human_approval_pct": 69.2,
         "comment_review_signal_count": 7,
-        "comment_review_signal_pct": 30.4,
+        "comment_review_signal_pct": 26.9,
         "median_human_reviews": 1.0,
-        "median_hours_to_merge": 15.984,
-        "reviewed_prs": 15,
+        "median_hours_to_merge": 16.159,
+        "reviewed_prs": 18,
         "unreviewed_prs": 8,
-        "median_hours_to_merge_reviewed": 16.334,
+        "median_hours_to_merge_reviewed": 25.329,
         "median_hours_to_merge_unreviewed": 3.136,
         "reviewed_hours_small_group": true,
         "unreviewed_hours_small_group": true,
         "bot_merged_count": 0,
         "bot_merged_pct": 0.0,
-        "human_merged_prs": 23,
+        "human_merged_prs": 26,
         "self_merged_count": 12,
-        "self_merged_pct": 52.2,
+        "self_merged_pct": 46.2,
         "median_review_comments_per_100_lines": 0.0,
         "test_touch_available": true,
-        "test_touch_known_prs": 23,
-        "test_touch_count": 19,
-        "test_touch_pct": 82.6,
+        "test_touch_known_prs": 26,
+        "test_touch_count": 22,
+        "test_touch_pct": 84.6,
         "test_touch_unknown_prs": 0,
         "files_truncated_prs": 0,
         "size_buckets": {
@@ -1737,15 +2224,15 @@
             "small_group": true
           },
           "s": {
-            "merged_prs": 5,
+            "merged_prs": 7,
             "median_review_comments_per_100_lines": 0.0,
-            "human_review_pct": 60.0,
+            "human_review_pct": 71.4,
             "small_group": true
           },
           "m": {
-            "merged_prs": 6,
-            "median_review_comments_per_100_lines": 0.64,
-            "human_review_pct": 66.7,
+            "merged_prs": 7,
+            "median_review_comments_per_100_lines": 0.0,
+            "human_review_pct": 71.4,
             "small_group": true
           },
           "l": {
@@ -1763,32 +2250,35 @@
         }
       },
       "not_agent_marked": {
-        "merged_prs": 273,
+        "merged_prs": 270,
         "small_group": false,
-        "human_review_count": 209,
-        "human_review_pct": 76.6,
-        "human_approval_count": 193,
-        "human_approval_pct": 70.7,
-        "comment_review_signal_count": 56,
-        "comment_review_signal_pct": 20.5,
+        "human_review_count": 204,
+        "human_review_pct": 75.6,
+        "any_human_review_count": 204,
+        "any_human_review_pct": 75.6,
+        "formal_review_only_after_merge_count": 2,
+        "human_approval_count": 188,
+        "human_approval_pct": 69.6,
+        "comment_review_signal_count": 55,
+        "comment_review_signal_pct": 20.4,
         "median_human_reviews": 1.0,
-        "median_hours_to_merge": 23.477,
-        "reviewed_prs": 209,
-        "unreviewed_prs": 64,
-        "median_hours_to_merge_reviewed": 44.586,
-        "median_hours_to_merge_unreviewed": 0.992,
+        "median_hours_to_merge": 23.381,
+        "reviewed_prs": 204,
+        "unreviewed_prs": 66,
+        "median_hours_to_merge_reviewed": 44.901,
+        "median_hours_to_merge_unreviewed": 0.681,
         "reviewed_hours_small_group": false,
         "unreviewed_hours_small_group": false,
         "bot_merged_count": 1,
         "bot_merged_pct": 0.4,
-        "human_merged_prs": 272,
+        "human_merged_prs": 269,
         "self_merged_count": 196,
-        "self_merged_pct": 72.1,
+        "self_merged_pct": 72.9,
         "median_review_comments_per_100_lines": 0.0,
         "test_touch_available": true,
-        "test_touch_known_prs": 273,
-        "test_touch_count": 219,
-        "test_touch_pct": 80.2,
+        "test_touch_known_prs": 270,
+        "test_touch_count": 216,
+        "test_touch_pct": 80.0,
         "test_touch_unknown_prs": 0,
         "files_truncated_prs": 0,
         "size_buckets": {
@@ -1799,21 +2289,21 @@
             "small_group": false
           },
           "s": {
-            "merged_prs": 54,
+            "merged_prs": 52,
             "median_review_comments_per_100_lines": 0.0,
-            "human_review_pct": 66.7,
+            "human_review_pct": 65.4,
             "small_group": false
           },
           "m": {
-            "merged_prs": 71,
+            "merged_prs": 70,
             "median_review_comments_per_100_lines": 0.0,
-            "human_review_pct": 77.5,
+            "human_review_pct": 75.7,
             "small_group": false
           },
           "l": {
             "merged_prs": 51,
             "median_review_comments_per_100_lines": 0.0,
-            "human_review_pct": 88.2,
+            "human_review_pct": 86.3,
             "small_group": false
           },
           "xl": {
@@ -1827,18 +2317,21 @@
       "all": {
         "merged_prs": 296,
         "small_group": false,
-        "human_review_count": 224,
-        "human_review_pct": 75.7,
-        "human_approval_count": 208,
-        "human_approval_pct": 70.3,
-        "comment_review_signal_count": 63,
-        "comment_review_signal_pct": 21.3,
+        "human_review_count": 222,
+        "human_review_pct": 75.0,
+        "any_human_review_count": 222,
+        "any_human_review_pct": 75.0,
+        "formal_review_only_after_merge_count": 2,
+        "human_approval_count": 206,
+        "human_approval_pct": 69.6,
+        "comment_review_signal_count": 62,
+        "comment_review_signal_pct": 20.9,
         "median_human_reviews": 1.0,
         "median_hours_to_merge": 23.193,
-        "reviewed_prs": 224,
-        "unreviewed_prs": 72,
-        "median_hours_to_merge_reviewed": 42.245,
-        "median_hours_to_merge_unreviewed": 1.286,
+        "reviewed_prs": 222,
+        "unreviewed_prs": 74,
+        "median_hours_to_merge_reviewed": 43.942,
+        "median_hours_to_merge_unreviewed": 1.229,
         "reviewed_hours_small_group": false,
         "unreviewed_hours_small_group": false,
         "bot_merged_count": 1,
@@ -1869,13 +2362,13 @@
           "m": {
             "merged_prs": 77,
             "median_review_comments_per_100_lines": 0.0,
-            "human_review_pct": 76.6,
+            "human_review_pct": 75.3,
             "small_group": false
           },
           "l": {
             "merged_prs": 57,
             "median_review_comments_per_100_lines": 0.0,
-            "human_review_pct": 86.0,
+            "human_review_pct": 84.2,
             "small_group": false
           },
           "xl": {
@@ -1891,6 +2384,9 @@
         "small_group": true,
         "human_review_count": 0,
         "human_review_pct": null,
+        "any_human_review_count": 0,
+        "any_human_review_pct": null,
+        "formal_review_only_after_merge_count": 0,
         "human_approval_count": 0,
         "human_approval_pct": null,
         "comment_review_signal_count": 0,
@@ -1948,25 +2444,13 @@
           }
         }
       },
-      "repository": {
-        "repo": "cline/cline",
-        "owner_type": "Organization",
-        "stars": 72448,
-        "min_stars": 10,
-        "significant": true,
-        "reasons": [
-          "org_owned",
-          "stars>=10"
-        ],
-        "source": "snapshot"
-      },
       "agent_breakdown": {
-        "agent_marked_prs": 23,
+        "agent_marked_prs": 26,
         "agents": {
           "Claude Code": {
             "merged_prs": 9,
             "small_group": true,
-            "share_of_agent_marked_pct": 39.1,
+            "share_of_agent_marked_pct": 34.6,
             "signal_reliability": {
               "body_marker": 7,
               "commit_trailer": 1,
@@ -1979,7 +2463,7 @@
           "Codex": {
             "merged_prs": 2,
             "small_group": true,
-            "share_of_agent_marked_pct": 8.7,
+            "share_of_agent_marked_pct": 7.7,
             "signal_reliability": {
               "commit_trailer": 1,
               "branch_prefix": 1
@@ -1991,7 +2475,7 @@
           "Cursor": {
             "merged_prs": 10,
             "small_group": true,
-            "share_of_agent_marked_pct": 43.5,
+            "share_of_agent_marked_pct": 38.5,
             "signal_reliability": {
               "body_marker": 9,
               "commit_trailer": 1
@@ -2019,15 +2503,16 @@
             "median_hours_to_merge": null
           },
           "other/unspecified AI disclosure": {
-            "merged_prs": 2,
+            "merged_prs": 5,
             "small_group": true,
-            "share_of_agent_marked_pct": 8.7,
+            "share_of_agent_marked_pct": 19.2,
             "signal_reliability": {
-              "exact_bot_or_app": 2
+              "exact_bot_or_app": 2,
+              "self_reported_disclosure": 3
             },
             "human_review_pct": 100.0,
-            "human_review_count": 2,
-            "median_hours_to_merge": 1.7
+            "human_review_count": 5,
+            "median_hours_to_merge": 14.753
           }
         },
         "signal_reliability_counts": {
@@ -2035,9 +2520,9 @@
           "branch_prefix": 2,
           "body_marker": 16,
           "commit_trailer": 3,
-          "self_reported_disclosure": 0
+          "self_reported_disclosure": 3
         },
-        "disclosure_note": "Marks whose strongest public signal is a self-reported AI-use disclosure are labeled other/unspecified AI disclosure. 0 of 23 agent-marked pull requests in this repository are disclosure-only.",
+        "disclosure_note": "Marks whose strongest public signal is a self-reported AI-use disclosure are labeled other/unspecified AI disclosure. 3 of 26 agent-marked pull requests in this repository are disclosure-only.",
         "reliability_order": [
           "exact_bot_or_app",
           "branch_prefix",
@@ -2052,17 +2537,17 @@
         "excluded_unmerged_spam": 0,
         "excluded_unmerged_other": 8,
         "agent_marked": {
-          "settled_prs": 39,
-          "merged_prs": 23,
-          "closed_unmerged_prs": 16,
-          "merge_rate_pct": 59.0,
+          "settled_prs": 47,
+          "merged_prs": 26,
+          "closed_unmerged_prs": 21,
+          "merge_rate_pct": 55.3,
           "small_group": false
         },
         "not_agent_marked": {
-          "settled_prs": 368,
-          "merged_prs": 273,
-          "closed_unmerged_prs": 95,
-          "merge_rate_pct": 74.2,
+          "settled_prs": 360,
+          "merged_prs": 270,
+          "closed_unmerged_prs": 90,
+          "merge_rate_pct": 75.0,
           "small_group": false
         },
         "all": {
@@ -2072,6 +2557,128 @@
           "merge_rate_pct": 72.7,
           "small_group": false
         }
+      },
+      "comparison": {
+        "opened_since": null,
+        "comparable": true,
+        "not_comparable_reason": null,
+        "marked": {
+          "prs": 26,
+          "authors": 15,
+          "top_author_prs": 11,
+          "top_author_share_pct": 42.3,
+          "summary": {
+            "any_human_review_count": 18,
+            "any_human_review_pct": 69.2,
+            "human_review_count": 18,
+            "human_review_pct": 69.2,
+            "median_hours_to_merge": 16.159,
+            "median_hours_to_merge_reviewed": 25.329,
+            "median_hours_to_merge_unreviewed": 3.136
+          }
+        },
+        "other": {
+          "prs": 270,
+          "authors": 29,
+          "top_author_prs": 99,
+          "top_author_share_pct": 36.7,
+          "summary": {
+            "any_human_review_count": 204,
+            "any_human_review_pct": 75.6,
+            "human_review_count": 204,
+            "human_review_pct": 75.6,
+            "median_hours_to_merge": 23.381,
+            "median_hours_to_merge_reviewed": 44.901,
+            "median_hours_to_merge_unreviewed": 0.681
+          }
+        },
+        "gaps": {
+          "any_human_review": {
+            "gap_points": -6.3,
+            "gap_interval_95": [
+              -19.3,
+              8.3
+            ],
+            "marked_rate_interval_95": [
+              50.0,
+              100.0
+            ],
+            "other_rate_interval_95": [
+              54.8,
+              98.0
+            ],
+            "without_top_marked_author": {
+              "marked_pct": 93.3,
+              "marked_prs": 15,
+              "other_pct": 95.9,
+              "other_prs": 171,
+              "gap_points": -2.6,
+              "gap_interval_95": [
+                -18.1,
+                7.3
+              ]
+            },
+            "leave_one_author_out": {
+              "authors": 41,
+              "min_gap_points": -8.9,
+              "max_gap_points": -2.6,
+              "sign_changes": 0
+            },
+            "within_author": {
+              "authors_with_both": 3,
+              "weighted_gap_points": -3.4
+            }
+          },
+          "formal_human_review": {
+            "gap_points": -6.3,
+            "gap_interval_95": [
+              -19.3,
+              8.3
+            ],
+            "marked_rate_interval_95": [
+              50.0,
+              100.0
+            ],
+            "other_rate_interval_95": [
+              54.8,
+              98.0
+            ],
+            "without_top_marked_author": {
+              "marked_pct": 93.3,
+              "marked_prs": 15,
+              "other_pct": 95.9,
+              "other_prs": 171,
+              "gap_points": -2.6,
+              "gap_interval_95": [
+                -18.1,
+                7.3
+              ]
+            },
+            "leave_one_author_out": {
+              "authors": 41,
+              "min_gap_points": -8.9,
+              "max_gap_points": -2.6,
+              "sign_changes": 0
+            },
+            "within_author": {
+              "authors_with_both": 3,
+              "weighted_gap_points": -3.4
+            }
+          }
+        }
+      },
+      "disclosure_prompt": null,
+      "repository": {
+        "repo": "cline/cline",
+        "owner_type": "Organization",
+        "stars": 72475,
+        "min_stars": 10,
+        "significant": true,
+        "reasons": [
+          "org_owned",
+          "stars>=10"
+        ],
+        "source": "snapshot"
       }
     }
   ],
@@ -2080,9 +2687,9 @@
     "combine_cap": 200,
     "agent_marked_concentration": {
       "cohort": "agent_marked",
-      "sample_prs": 1522,
-      "concentrated_prs": 1163,
-      "concentrated_share": 76.4,
+      "sample_prs": 1643,
+      "concentrated_prs": 1218,
+      "concentrated_share": 74.1,
       "threshold_share_pct": 50.0,
       "flagged_repos": [
         {
@@ -2095,7 +2702,7 @@
         },
         {
           "repo": "kubernetes/kubernetes",
-          "prs": 701,
+          "prs": 756,
           "reasons": [
             "auto_merge_heavy"
           ]
@@ -2106,14 +2713,14 @@
     },
     "not_agent_marked_concentration": {
       "cohort": "not_agent_marked",
-      "sample_prs": 2394,
-      "concentrated_prs": 422,
-      "concentrated_share": 17.6,
+      "sample_prs": 2273,
+      "concentrated_prs": 367,
+      "concentrated_share": 16.1,
       "threshold_share_pct": 50.0,
       "flagged_repos": [
         {
           "repo": "kubernetes/kubernetes",
-          "prs": 422,
+          "prs": 367,
           "reasons": [
             "auto_merge_heavy"
           ]
@@ -2122,66 +2729,68 @@
       "concentrated": false,
       "withhold_combined_rate": false
     },
-    "agent_human_review": {
+    "agent_any_human_review": {
       "cohort": "agent_marked",
-      "metric": "human_review_pct",
+      "metric": "any_human_review_pct",
       "primary": "per_repo",
       "combine_cap": 200,
       "repos_with_rate": 5,
       "equal_weight_pct": null,
+      "capped_equals_equal_weight": false,
       "capped_pooled_pct": null,
-      "uncapped_pooled_pct": 44.8,
+      "uncapped_pooled_pct": null,
       "withheld": true,
       "withheld_reason": "Combined rate withheld: the sample is concentrated in self-merge, auto-merge, or single-author repositories. Per-repo results remain primary.",
       "per_repo": [
         {
           "repo": "bitcoin/bitcoin",
-          "merged_prs": 2,
+          "merged_prs": 16,
           "rate_pct": 100.0,
-          "capped_prs": 2
+          "capped_prs": 16
         },
         {
           "repo": "modelcontextprotocol/servers",
           "merged_prs": 462,
-          "rate_pct": 0.2,
+          "rate_pct": 0.0,
           "capped_prs": 200
         },
         {
           "repo": "python/cpython",
-          "merged_prs": 334,
-          "rate_pct": 61.7,
+          "merged_prs": 383,
+          "rate_pct": 64.8,
           "capped_prs": 200
         },
         {
           "repo": "kubernetes/kubernetes",
-          "merged_prs": 701,
-          "rate_pct": 65.3,
+          "merged_prs": 756,
+          "rate_pct": 100.0,
           "capped_prs": 200
         },
         {
           "repo": "cline/cline",
-          "merged_prs": 23,
-          "rate_pct": 65.2,
-          "capped_prs": 23
+          "merged_prs": 26,
+          "rate_pct": 69.2,
+          "capped_prs": 26
         }
       ]
     },
-    "other_human_review": {
+    "other_any_human_review": {
       "cohort": "not_agent_marked",
-      "metric": "human_review_pct",
+      "metric": "any_human_review_pct",
       "primary": "per_repo",
       "combine_cap": 200,
       "repos_with_rate": 4,
-      "equal_weight_pct": 79.1,
-      "capped_pooled_pct": 79.1,
-      "uncapped_pooled_pct": 78.3,
+      "equal_weight_pct": 87.8,
+      "capped_equals_equal_weight": true,
+      "capped_pooled_pct": 87.8,
+      "uncapped_pooled_pct": 83.7,
       "withheld": false,
       "withheld_reason": null,
       "per_repo": [
         {
           "repo": "bitcoin/bitcoin",
-          "merged_prs": 386,
-          "rate_pct": 89.9,
+          "merged_prs": 372,
+          "rate_pct": 99.7,
           "capped_prs": 200
         },
         {
@@ -2192,20 +2801,110 @@
         },
         {
           "repo": "python/cpython",
-          "merged_prs": 1313,
-          "rate_pct": 77.1,
+          "merged_prs": 1264,
+          "rate_pct": 75.9,
           "capped_prs": 200
         },
         {
           "repo": "kubernetes/kubernetes",
-          "merged_prs": 422,
-          "rate_pct": 72.7,
+          "merged_prs": 367,
+          "rate_pct": 100.0,
           "capped_prs": 200
         },
         {
           "repo": "cline/cline",
-          "merged_prs": 273,
-          "rate_pct": 76.6,
+          "merged_prs": 270,
+          "rate_pct": 75.6,
+          "capped_prs": 200
+        }
+      ]
+    },
+    "agent_human_review": {
+      "cohort": "agent_marked",
+      "metric": "human_review_pct",
+      "primary": "per_repo",
+      "combine_cap": 200,
+      "repos_with_rate": 5,
+      "equal_weight_pct": null,
+      "capped_equals_equal_weight": false,
+      "capped_pooled_pct": null,
+      "uncapped_pooled_pct": null,
+      "withheld": true,
+      "withheld_reason": "Combined rate withheld: the sample is concentrated in self-merge, auto-merge, or single-author repositories. Per-repo results remain primary.",
+      "per_repo": [
+        {
+          "repo": "bitcoin/bitcoin",
+          "merged_prs": 16,
+          "rate_pct": 100.0,
+          "capped_prs": 16
+        },
+        {
+          "repo": "modelcontextprotocol/servers",
+          "merged_prs": 462,
+          "rate_pct": 0.0,
+          "capped_prs": 200
+        },
+        {
+          "repo": "python/cpython",
+          "merged_prs": 383,
+          "rate_pct": 64.5,
+          "capped_prs": 200
+        },
+        {
+          "repo": "kubernetes/kubernetes",
+          "merged_prs": 756,
+          "rate_pct": 65.9,
+          "capped_prs": 200
+        },
+        {
+          "repo": "cline/cline",
+          "merged_prs": 26,
+          "rate_pct": 69.2,
+          "capped_prs": 26
+        }
+      ]
+    },
+    "other_human_review": {
+      "cohort": "not_agent_marked",
+      "metric": "human_review_pct",
+      "primary": "per_repo",
+      "combine_cap": 200,
+      "repos_with_rate": 4,
+      "equal_weight_pct": 78.0,
+      "capped_equals_equal_weight": true,
+      "capped_pooled_pct": 78.0,
+      "uncapped_pooled_pct": 77.3,
+      "withheld": false,
+      "withheld_reason": null,
+      "per_repo": [
+        {
+          "repo": "bitcoin/bitcoin",
+          "merged_prs": 372,
+          "rate_pct": 89.0,
+          "capped_prs": 200
+        },
+        {
+          "repo": "modelcontextprotocol/servers",
+          "merged_prs": 0,
+          "rate_pct": null,
+          "capped_prs": 0
+        },
+        {
+          "repo": "python/cpython",
+          "merged_prs": 1264,
+          "rate_pct": 75.9,
+          "capped_prs": 200
+        },
+        {
+          "repo": "kubernetes/kubernetes",
+          "merged_prs": 367,
+          "rate_pct": 71.7,
+          "capped_prs": 200
+        },
+        {
+          "repo": "cline/cline",
+          "merged_prs": 270,
+          "rate_pct": 75.6,
           "capped_prs": 200
         }
       ]

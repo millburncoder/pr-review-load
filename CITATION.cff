@@ -11,6 +11,6 @@ version: 0.2.0
 date-released: 2026-12-31
 abstract: >-
   A Python CLI and slim public dataset measuring agent-marked pull requests,
-  formal human review before merge, comment review signals, test-file touches,
+  human review before merge, author-clustered review gaps, test-file touches,
   settled merge rates, and time to merge across five public GitHub repositories
   from October 1 to December 30, 2026 (UTC).

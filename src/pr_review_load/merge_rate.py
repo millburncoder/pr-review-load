@@ -13,10 +13,12 @@ from __future__ import annotations
 
 from typing import Any
 
+from pr_review_load.agents import annotate_record
 from pr_review_load.detect import (
     actor_is_bot,
     classify_exclusion,
     detect_agent,
+    disclosure_answer,
     login_in,
     login_of,
 )
@@ -78,16 +80,21 @@ def closed_unmerged_record(
         reasons.append("spam")
     if bot and not exclusion.excluded:
         reasons.append("bot_pr")
-    return {
+    return annotate_record({
         "repo": repo,
         "number": pull.get("number"),
         "merged": False,
+        "author": login_of(pull.get("user")),
+        "created_at": pull.get("created_at"),
+        "disclosure_answer": disclosure_answer(str(pull.get("body") or "")),
         "closed_at": pull.get("closed_at") or pull.get("closedAt"),
         "agent_marked": detection.agent_marked,
+        "agent_reasons": detection.reasons,
         "excluded": excluded,
+        "exclusion_kind": "spam" if spam and not exclusion.excluded else exclusion.kind,
         "exclusion_reasons": reasons,
         "in_merge_rate": not excluded,
-    }
+    })
 
 
 def merged_merge_rate_record(record: dict[str, Any], pull: dict[str, Any] | None = None) -> dict[str, Any]:

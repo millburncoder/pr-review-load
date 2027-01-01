@@ -13,13 +13,12 @@ from typing import Any
 
 from pr_review_load import __version__
 from pr_review_load.charts import write_charts
-from pr_review_load.agents import agent_breakdown
 from pr_review_load.analyze import commit_messages, records_from_bundles
 from pr_review_load.collect import DEFAULT_SAMPLE_SEED, collect_closed_unmerged, collect_repo
-from pr_review_load.merge_rate import closed_unmerged_record, merge_rate_summary
+from pr_review_load.merge_rate import closed_unmerged_record
 from pr_review_load.combine import DEFAULT_COMBINE_CAP, combine_summaries
 from pr_review_load.github_client import GitHubClient
-from pr_review_load.metrics import repo_summary
+from pr_review_load.report import build_repo_summary
 from pr_review_load.repos import (
     DEFAULT_MIN_STARS,
     fetch_repo_metadata,
@@ -27,6 +26,7 @@ from pr_review_load.repos import (
     metadata_from_snapshot,
 )
 from pr_review_load.rules import load_rules
+from pr_review_load.slim import slim_rows, write_slim
 
 DEFAULT_REPOS = [
     "bitcoin/bitcoin",
@@ -94,6 +94,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--until",
         default=None,
         help="Window end as an ISO-8601 timestamp. Defaults to now (UTC).",
+    )
+    analyze.add_argument(
+        "--slim-out",
+        default=None,
+        help="Also write the slim public dataset (no names or text) to this .csv.gz path",
     )
     _add_significant_filter_args(analyze)
     analyze.add_argument(
@@ -207,8 +212,11 @@ def _write_pr_csv(path: Path, records: list[dict[str, Any]]) -> None:
         "signal_reliability",
         "agent_reasons",
         "triggering_user",
+        "has_any_human_review",
         "human_review_count",
         "has_human_review",
+        "formal_review_only_after_merge",
+        "disclosure_answer",
         "has_human_approval",
         "has_comment_review_signal",
         "human_review_comments",
@@ -256,6 +264,8 @@ def _write_summary_csv(path: Path, summaries: list[dict[str, Any]]) -> None:
         "merged_prs",
         "agent_marked_prs",
         "agent_marked_pct",
+        "agent_any_human_review_pct",
+        "agent_any_human_review_count",
         "agent_human_review_pct",
         "agent_human_review_count",
         "agent_comment_review_signal_pct",
@@ -269,6 +279,8 @@ def _write_summary_csv(path: Path, summaries: list[dict[str, Any]]) -> None:
         "agent_test_touch_pct",
         "agent_test_touch_count",
         "other_merged_prs",
+        "other_any_human_review_pct",
+        "other_any_human_review_count",
         "other_human_review_pct",
         "other_human_review_count",
         "other_comment_review_signal_pct",
@@ -281,6 +293,7 @@ def _write_summary_csv(path: Path, summaries: list[dict[str, Any]]) -> None:
         "other_self_merged_pct",
         "other_test_touch_pct",
         "other_test_touch_count",
+        "all_any_human_review_pct",
         "all_human_review_pct",
         "all_comment_review_signal_pct",
         "all_bot_merged_pct",
@@ -310,6 +323,8 @@ def _write_summary_csv(path: Path, summaries: list[dict[str, Any]]) -> None:
                     "merged_prs": summary["merged_prs"],
                     "agent_marked_prs": summary["agent_marked_prs"],
                     "agent_marked_pct": summary["agent_marked_pct"],
+                    "agent_any_human_review_pct": agent["any_human_review_pct"],
+                    "agent_any_human_review_count": agent["any_human_review_count"],
                     "agent_human_review_pct": agent["human_review_pct"],
                     "agent_human_review_count": agent["human_review_count"],
                     "agent_comment_review_signal_pct": agent["comment_review_signal_pct"],
@@ -323,6 +338,8 @@ def _write_summary_csv(path: Path, summaries: list[dict[str, Any]]) -> None:
                     "agent_test_touch_pct": agent.get("test_touch_pct"),
                     "agent_test_touch_count": agent.get("test_touch_count"),
                     "other_merged_prs": other["merged_prs"],
+                    "other_any_human_review_pct": other["any_human_review_pct"],
+                    "other_any_human_review_count": other["any_human_review_count"],
                     "other_human_review_pct": other["human_review_pct"],
                     "other_human_review_count": other["human_review_count"],
                     "other_comment_review_signal_pct": other["comment_review_signal_pct"],
@@ -335,6 +352,7 @@ def _write_summary_csv(path: Path, summaries: list[dict[str, Any]]) -> None:
                     "other_self_merged_pct": other["self_merged_pct"],
                     "other_test_touch_pct": other.get("test_touch_pct"),
                     "other_test_touch_count": other.get("test_touch_count"),
+                    "all_any_human_review_pct": all_rows["any_human_review_pct"],
                     "all_human_review_pct": all_rows["human_review_pct"],
                     "all_comment_review_signal_pct": all_rows["comment_review_signal_pct"],
                     "all_bot_merged_pct": all_rows["bot_merged_pct"],
@@ -348,6 +366,90 @@ def _write_summary_csv(path: Path, summaries: list[dict[str, Any]]) -> None:
                     "all_merge_rate_pct": ((summary.get("merge_rate") or {}).get("all") or {}).get("merge_rate_pct"),
                 }
             )
+
+
+def _fmt_gap(gap: float | None, interval: list[float] | None) -> str:
+    if gap is None:
+        return "n/a"
+    text = f"{gap:+.1f}" if gap else "0.0"
+    return f"{text} ({interval[0]:+.1f} to {interval[1]:+.1f})" if interval else text
+
+
+def _comparison_md(summaries: list[dict[str, Any]]) -> list[str]:
+    lines = [
+        "",
+        "## Review gap, agent-marked minus other (percentage points)",
+        "",
+        "Intervals are 95% bootstrap intervals that resample authors, because pull "
+        "requests by one author are not independent. Only repositories with at least 20 "
+        "pull requests in both groups are compared.",
+        "",
+        "| Repo | Measure | Marked | Other | Gap | Gap without top marked author | Within-author gap | Top marked author's share |",
+        "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    notes = []
+    for summary in summaries:
+        comparison = summary["comparison"]
+        if not comparison["comparable"]:
+            notes.append(f"- {summary['repo']}: not compared, {comparison['not_comparable_reason']}.")
+            continue
+        if comparison["opened_since"]:
+            notes.append(
+                f"- {summary['repo']}: only pull requests opened after {comparison['opened_since']}, "
+                "when the template began asking about AI use."
+            )
+        marked, other = comparison["marked"], comparison["other"]
+        for name, key, label in (
+            ("any_human_review", "any_human_review_pct", "any review"),
+            ("formal_human_review", "human_review_pct", "formal review"),
+        ):
+            gap = comparison["gaps"][name]
+            rest = gap["without_top_marked_author"]
+            within = gap["within_author"]
+            lines.append(
+                f"| {summary['repo']} | {label} "
+                f"| {marked['summary'][key]:.1f}% (n={marked['prs']}) "
+                f"| {other['summary'][key]:.1f}% (n={other['prs']}) "
+                f"| {_fmt_gap(gap['gap_points'], gap['gap_interval_95'])} "
+                f"| {_fmt_gap(rest['gap_points'], rest['gap_interval_95'])} "
+                f"| {_fmt_gap(within['weighted_gap_points'], None)} ({within['authors_with_both']} authors) "
+                f"| {marked['top_author_share_pct']:.1f}% of {marked['prs']} |"
+            )
+    lines.extend(["", *notes])
+    for summary in summaries:
+        report = summary.get("disclosure_prompt")
+        if not report:
+            continue
+        lines.extend(
+            [
+                "",
+                f"## {summary['repo']}: outcomes by AI-disclosure answer",
+                "",
+                f"Pull requests opened after {report['opened_since']} only. "
+                f"{report['merged_opened_before']} in-scope merged pull requests opened earlier are left out.",
+                "",
+                "| Group | Merged | Any review | Formal review | Settled merge rate | Median hours to merge |",
+                "| --- | ---: | ---: | ---: | ---: | ---: |",
+            ]
+        )
+        for key, label in (
+            ("answered_yes", "Answered YES or described AI use"),
+            ("answered_no", "Answered NO"),
+            ("unknown", "Blank, missing or unclear"),
+            ("agent_marked", "All agent-marked"),
+            ("not_agent_marked", "All other"),
+        ):
+            row = report[key]
+            n = row["merged_prs"]
+            hours = row["median_hours_to_merge"]
+            lines.append(
+                f"| {label} | {n} "
+                f"| {_fmt_pct(row['any_human_review_pct'], row['any_human_review_count'], n)} "
+                f"| {_fmt_pct(row['human_review_pct'], row['human_review_count'], n)} "
+                f"| {_fmt_pct(row['merge_rate_pct'], n, row['settled_prs'])} "
+                f"| {'n/a' if hours is None else f'{hours:,.1f}'} |"
+            )
+    return lines
 
 
 def _write_summary_md(
@@ -366,8 +468,10 @@ def _write_summary_md(
         f"Selection: {run_meta.get('sample_note', '')}".rstrip(),
         "",
         "Main metrics exclude backports and non-agent automation. "
-        "Formal human review is a GitHub review object from a human other than the author. "
-        "Comment review signals are a separate measure. "
+        "Any human review counts a formal GitHub review or a comment review signal "
+        "(inline comment, ACK, LGTM, /lgtm, /approve) from a human other than the author. "
+        "Formal human review counts GitHub review objects only. "
+        "Reviews and comments made after the merge are not counted. "
         "Self-merge is computed only among pull requests merged by a human; "
         "bot-performed merges are reported separately. "
         "Minimum-count caveat: groups smaller than 20 pull requests are marked "
@@ -388,7 +492,7 @@ def _write_summary_md(
         lines.append("")
     lines.extend(
         [
-        "| Repo | Collected | Excluded | In scope | Agent-marked | Agent formal review | Other formal review | Agent comment signal | Other comment signal | Bot-merged |",
+        "| Repo | Collected | Excluded | In scope | Agent-marked | Agent any review | Other any review | Agent formal review | Other formal review | Bot-merged |",
         "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
         ]
     )
@@ -396,20 +500,20 @@ def _write_summary_md(
         agent = summary["agent_marked"]
         other = summary["not_agent_marked"]
         all_rows = summary["all"]
-        lines.append(
-            "| {repo} | {collected} | {excluded} | {n} | {ap} | {ahr} | {ohr} | {acs} | {ocs} | {bot} |".format(
-                repo=summary["repo"],
-                collected=summary["collected_prs"],
-                excluded=summary["excluded_prs"],
-                n=summary["merged_prs"],
-                ap=_fmt_pct(summary["agent_marked_pct"], summary["agent_marked_prs"], summary["merged_prs"]),
-                ahr=_fmt_cohort(agent, "human_review_pct", "human_review_count"),
-                ohr=_fmt_cohort(other, "human_review_pct", "human_review_count"),
-                acs=_fmt_cohort(agent, "comment_review_signal_pct", "comment_review_signal_count"),
-                ocs=_fmt_cohort(other, "comment_review_signal_pct", "comment_review_signal_count"),
-                bot=_fmt_pct(all_rows.get("bot_merged_pct"), all_rows.get("bot_merged_count"), all_rows.get("merged_prs") or 0),
-            )
-        )
+        cells = [
+            summary["repo"],
+            summary["collected_prs"],
+            summary["excluded_prs"],
+            summary["merged_prs"],
+            _fmt_pct(summary["agent_marked_pct"], summary["agent_marked_prs"], summary["merged_prs"]),
+            _fmt_cohort(agent, "any_human_review_pct", "any_human_review_count"),
+            _fmt_cohort(other, "any_human_review_pct", "any_human_review_count"),
+            _fmt_cohort(agent, "human_review_pct", "human_review_count"),
+            _fmt_cohort(other, "human_review_pct", "human_review_count"),
+            _fmt_pct(all_rows.get("bot_merged_pct"), all_rows.get("bot_merged_count"), all_rows.get("merged_prs") or 0),
+        ]
+        lines.append("| " + " | ".join(str(cell) for cell in cells) + " |")
+    lines.extend(_comparison_md(summaries))
     lines.append("")
     if combined:
         lines.append("## Combined rates")
@@ -417,6 +521,8 @@ def _write_summary_md(
         lines.append(combined.get("note") or "")
         lines.append("")
         for key, label in (
+            ("agent_any_human_review", "Agent-marked any human review"),
+            ("other_any_human_review", "Not-agent-marked any human review"),
             ("agent_human_review", "Agent-marked formal human review"),
             ("other_human_review", "Not-agent-marked formal human review"),
         ):
@@ -424,6 +530,12 @@ def _write_summary_md(
             if block.get("withheld"):
                 lines.append(f"- {label}: withheld. {block.get('withheld_reason')}")
             else:
+                if block.get("capped_equals_equal_weight"):
+                    lines.append(
+                        f"- {label}: {block.get('equal_weight_pct')}% (equal-weight mean of "
+                        f"{block.get('repos_with_rate')} repositories)."
+                    )
+                    continue
                 lines.append(
                     f"- {label}: equal-weight {block.get('equal_weight_pct')}%; "
                     f"capped pool {block.get('capped_pooled_pct')}% "
@@ -535,6 +647,17 @@ def _select_repos(
     return kept, skipped, applied
 
 
+def _unmerged_records(
+    repo: str, bundles: list[dict[str, Any]] | None, rules: Any
+) -> list[dict[str, Any]] | None:
+    if bundles is None:
+        return None
+    return [
+        closed_unmerged_record(repo, b, rules, commit_messages(b.get("commits") or []))
+        for b in bundles
+    ]
+
+
 def run_analyze(args: argparse.Namespace) -> int:
     repos = args.repos or DEFAULT_REPOS
     rules = load_rules(args.rules)
@@ -545,6 +668,7 @@ def run_analyze(args: argparse.Namespace) -> int:
     run_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
     summaries: list[dict[str, Any]] = []
     records_by_repo: dict[str, list[dict[str, Any]]] = {}
+    slim_out: list[dict[str, Any]] = []
     snapshot_in = Path(args.from_snapshots) if args.from_snapshots else None
     snapshot_out = Path(args.save_snapshots) if args.save_snapshots else None
     until = _parse_until(args.until)
@@ -597,22 +721,7 @@ def run_analyze(args: argparse.Namespace) -> int:
             meta.setdefault("sampled_merged_prs", len(records))
             meta["source"] = "snapshot"
             meta["repository"] = repo_meta
-            summary = repo_summary(repo, records, meta)
-            summary["agent_breakdown"] = agent_breakdown(records)
-            unmerged_bundles = snapshot_unmerged.get(repo)
-            if unmerged_bundles is None:
-                summary["merge_rate"] = merge_rate_summary(records, None)
-            else:
-                unmerged_records = [
-                    closed_unmerged_record(
-                        repo,
-                        bundle,
-                        rules,
-                        commit_messages(bundle.get("commits") or []),
-                    )
-                    for bundle in unmerged_bundles
-                ]
-                summary["merge_rate"] = merge_rate_summary(records, unmerged_records)
+            unmerged_records = _unmerged_records(repo, snapshot_unmerged.get(repo), rules)
         else:
             assert client is not None
             bundles, collect_meta = collect_repo(
@@ -636,8 +745,6 @@ def run_analyze(args: argparse.Namespace) -> int:
                 **collect_meta,
                 "repository": repo_meta,
             }
-            summary = repo_summary(repo, records, meta)
-            summary["agent_breakdown"] = agent_breakdown(records)
             unmerged_bundles, unmerged_meta = collect_closed_unmerged(
                 client,
                 repo,
@@ -646,19 +753,11 @@ def run_analyze(args: argparse.Namespace) -> int:
                 progress_dir=progress_dir,
             )
             meta.update(unmerged_meta)
-            unmerged_records = [
-                closed_unmerged_record(
-                    repo,
-                    bundle,
-                    rules,
-                    commit_messages(bundle.get("commits") or []),
-                )
-                for bundle in unmerged_bundles
-            ]
-            summary["merge_rate"] = merge_rate_summary(records, unmerged_records)
+            unmerged_records = _unmerged_records(repo, unmerged_bundles, rules)
             if snapshot_out:
                 _save_snapshot(snapshot_out, repo, bundles, meta, unmerged_bundles)
-        summary["repository"] = repo_meta
+        summary = build_repo_summary(repo, records, unmerged_records, meta, repo_meta, rules)
+        slim_out.extend(slim_rows(records, unmerged_records or [], repo_meta))
         slug = repo.replace("/", "__")
         _write_json(out / f"{slug}.json", {"summary": summary, "pull_requests": records})
         _write_pr_csv(out / f"{slug}.csv", records)
@@ -687,7 +786,11 @@ def run_analyze(args: argparse.Namespace) -> int:
         "max_prs": args.max_prs or None,
         "seed": args.seed,
         "repos": repos,
-        "authenticated": bool(client.token) if client else False,
+        "authenticated": (
+            bool(client.token)
+            if client
+            else all((s.get("window") or {}).get("authenticated") for s in summaries)
+        ),
         "fetch_commits": True,
         "rules": args.rules or "packaged agent_rules.yaml",
         "from_snapshots": args.from_snapshots,
@@ -723,6 +826,9 @@ def run_analyze(args: argparse.Namespace) -> int:
     _write_summary_csv(out / "summary.csv", summaries)
     _write_summary_md(out / "summary.md", summaries, run_meta, combined)
     write_charts(summaries, charts_dir, window_label=f"{window_since} to {window_until}")
+    if args.slim_out:
+        write_slim(args.slim_out, slim_out)
+        print(f"wrote slim dataset to {args.slim_out}", file=sys.stderr)
     print(f"wrote outputs to {out}", file=sys.stderr)
     return 0
 

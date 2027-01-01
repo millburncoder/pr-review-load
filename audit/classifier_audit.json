@@ -1,13 +1,26 @@
 {
-  "audit_kind": "agent-assisted automated inspection, not a human audit",
+  "audit_kind": "agent-assisted reading, not a human audit",
   "window": {
     "since": "2026-10-01T00:00:00+00:00",
     "until": "2026-12-30T00:00:00+00:00"
   },
-  "seed": 20261230,
-  "sample_size": 101,
-  "observed_sample_disagreements": 0,
-  "observed_sample_error_rate": 0,
-  "census_leftover_marker_misses": 0,
-  "note": "Per-PR sample list with PR titles omitted from the public repository."
+  "first_audit": {
+    "seed": 20261230,
+    "sample_size": 101,
+    "observed_sample_disagreements": 0,
+    "census_leftover_marker_misses_reported": 0,
+    "correction": "The leftover scan only searched for markers the rules already used. The reported 0 was wrong."
+  },
+  "second_check": {
+    "date": "2026-12-31",
+    "newly_marked_in_scope_merged": 121,
+    "newly_marked_closed_unmerged": 122,
+    "marks_lost": 0,
+    "wrong_marks_found_and_fixed": 2,
+    "disclosure_only_marks_sampled": 45,
+    "disclosure_only_marks_wrong": 0,
+    "known_remaining_misses": 1
+  },
+  "recall": null,
+  "recall_note": "Not measured. See recall_sample_to_label.csv."
 }

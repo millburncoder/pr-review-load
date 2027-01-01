@@ -14,4 +14,4 @@ Report a **comment review signal** alongside formal human review, counting any i
 
 ## Consequences
 
-Readers can compare formal GitHub review and comment review signals side by side per repository (for example, Kubernetes shows 65.3% formal review vs. 93.0% comment review signal on agent-marked PRs).
+Readers can compare formal GitHub review and comment review signals side by side per repository (for example, Kubernetes shows 65.9% formal review vs. 92.6% comment review signal on agent-marked PRs).
