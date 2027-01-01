@@ -167,10 +167,24 @@ def comment_matches_review_signal(body: str, rules: Rules) -> bool:
     return False
 
 
-_DISCLOSURE_HEADER = re.compile(r"ai(?:\s+usage)?\s+disclosure", re.IGNORECASE)
+_DISCLOSURE_HEADER = re.compile(
+    r"(?:#\s*)?\bai(?:\s+(?:usage|use|assistance))?\s+disclos(?:ure|e)\b"
+    r"|#\s*ai usage\b(?!\s+disclos)",
+    re.IGNORECASE,
+)
+# An unclosed comment hides the rest of the body on GitHub too.
+_HTML_COMMENT = re.compile(r"<!--.*?(?:-->|\Z)", re.DOTALL)
+_FENCED_CODE = re.compile(r"```.*?(?:```|\Z)", re.DOTALL)
+_NEGATION = re.compile(r"\b(?:no|not|never|without|none|isn.t|wasn.t|didn.t)\b[^.\n]{0,20}$", re.IGNORECASE)
 _AGENT_NAME = re.compile(
     r"\b(claude(?:\s+code)?|github copilot|copilot|codex|cursor|gemini|devin|chatgpt|"
     r"ai assistant|ai coding|ai[- ]assisted|ai tooling|generative ai|llm agents?)\b",
+    re.IGNORECASE,
+)
+# Only meaningful inside a disclosure section, where "it" is the AI tool.
+_SECTION_USE = re.compile(
+    r"\bi used it\b|\bused an agent\b|\bagent research\b|\bai (?:was used|helped)\b"
+    r"|\bassisted by (?:opus|sonnet|haiku)\b|\bused ai (?:to|for)\b",
     re.IGNORECASE,
 )
 _INSTRUCTIONAL_YES_NO = re.compile(
@@ -179,11 +193,15 @@ _INSTRUCTIONAL_YES_NO = re.compile(
 )
 
 
-def disclosure_marks_agent(body: str) -> bool:
-    """True when a public AI-disclosure section says yes and names a coding agent."""
+def disclosure_answer(body: str) -> str:
+    """Classify the AI-disclosure section of a pull request body.
+
+    ``absent``: no such section. ``blank``: the section is empty. ``yes`` and
+    ``no``: answered. ``other``: answered without a clear yes or no.
+    """
     match = _DISCLOSURE_HEADER.search(body or "")
     if not match:
-        return False
+        return "absent"
     section = (body or "")[match.end() : match.end() + 900]
     next_heading = re.search(r"\n#{1,6}\s", section)
     if next_heading:
@@ -202,14 +220,33 @@ def disclosure_marks_agent(body: str) -> bool:
         cleaned,
         flags=re.IGNORECASE | re.DOTALL,
     )
-    has_yes = bool(re.search(r"\byes\b", cleaned, flags=re.IGNORECASE))
-    has_no = bool(re.search(r"\bno\b", cleaned, flags=re.IGNORECASE))
-    if has_yes:
-        return True
-    if has_no:
-        return False
+    # Prow commands such as "/sig node" are not an answer.
+    cleaned = re.sub(r"(?m)^\s*/[a-z].*$", " ", cleaned)
+    if not re.search(r"\w", cleaned):
+        return "blank"
+    if re.search(r"\b(?:yes|yep|yup|yeah)\b", cleaned, flags=re.IGNORECASE):
+        return "yes"
+    if re.search(r"\b(?:no|none|n/?a)\b", cleaned, flags=re.IGNORECASE):
+        return "no"
     # CPython-style disclosures often omit YES/NO and still name the tool.
-    return bool(_AGENT_NAME.search(cleaned))
+    if _AGENT_NAME.search(cleaned) or _SECTION_USE.search(cleaned):
+        return "yes"
+    return "other"
+
+
+def disclosure_marks_agent(body: str) -> bool:
+    """True when the AI-disclosure section says yes or names a coding agent."""
+    return disclosure_answer(body) == "yes"
+
+
+def prose_disclosure(text: str, rules: Rules) -> str | None:
+    """Return the matched text when free prose discloses AI use."""
+    cleaned = _FENCED_CODE.sub(" ", _HTML_COMMENT.sub(" ", text or ""))
+    for pattern in rules.disclosure_text_patterns:
+        for match in pattern.finditer(cleaned):
+            if not _NEGATION.search(cleaned[max(0, match.start() - 40) : match.start()]):
+                return match.group(0).strip()
+    return None
 
 
 def detect_agent(
@@ -236,6 +273,10 @@ def detect_agent(
         reasons.append(f"body:{marker}")
     elif disclosure_marks_agent(body):
         reasons.append("body:ai_disclosure")
+    elif disclosure_answer(body) != "no" and any(
+        prose_disclosure(text, rules) for text in [body, *(commit_messages or [])]
+    ):
+        reasons.append("body:ai_disclosure_text")
 
     app = pull.get("performed_via_github_app") or {}
     slug = str(app.get("slug") or "").lower()

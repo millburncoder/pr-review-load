@@ -98,6 +98,8 @@ def test_combined_agent_review_withheld_when_concentrated_in_self_merge_repo():
     assert agent["withheld"] is True
     assert agent["equal_weight_pct"] is None
     assert agent["capped_pooled_pct"] is None
+    # A withheld rate must not leak through the uncapped field either.
+    assert agent["uncapped_pooled_pct"] is None
     # Per-repo rates stay available.
     assert agent["per_repo"][0]["rate_pct"] == 0.0
     assert agent["per_repo"][1]["rate_pct"] == 80.0
@@ -130,3 +132,41 @@ def test_auto_merge_repo_can_flag_concentration():
     report = concentration_report(summaries, cohort_key="agent_marked")
     assert report["concentrated"] is True
     assert "auto_merge_heavy" in report["flagged_repos"][0]["reasons"]
+
+
+def test_capped_pool_is_flagged_when_it_must_equal_the_mean():
+    def pair(n):
+        return [
+            _summary(
+                f"org/{i}",
+                agent_n=0,
+                agent_review_pct=None,
+                other_n=n,
+                other_review_pct=rate,
+                self_merged_pct=5.0,
+                bot_merged_pct=0.0,
+            )
+            for i, rate in enumerate((60.0, 90.0))
+        ]
+
+    assert combine_summaries(pair(200), cap=200)["other_human_review"]["capped_equals_equal_weight"]
+    small = combine_summaries(pair(199), cap=200)["other_human_review"]
+    assert small["capped_equals_equal_weight"] is False
+
+
+def test_combined_rate_averages_exact_rates_not_rounded_ones():
+    summaries = []
+    for i, (count, n) in enumerate([(331, 372), (960, 1264), (263, 367), (204, 270)]):
+        row = _summary(
+            f"org/{i}",
+            agent_n=0,
+            agent_review_pct=None,
+            other_n=n,
+            other_review_pct=round(100 * count / n, 1),
+            self_merged_pct=5.0,
+            bot_merged_pct=0.0,
+        )
+        row["not_agent_marked"]["human_review_count"] = count
+        summaries.append(row)
+    # The rounded percentages average to 78.05, which rounds either way.
+    assert combine_summaries(summaries)["other_human_review"]["equal_weight_pct"] == 78.0

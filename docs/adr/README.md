@@ -13,5 +13,8 @@ Short records of the key methodological and publication decisions in `pr-review-
 | [0007](0007-significant-repo-filter.md) | Significant-repo filter | Accepted |
 | [0008](0008-repo-weight-cap-and-withholding.md) | Repo weight cap and combined rate withholding | Accepted |
 | [0009](0009-disclosure-only-marks.md) | Disclosure-only marks counted as agent-marked | Accepted |
-| [0010](0010-automated-classifier-audit.md) | Automated classifier audit | Accepted |
+| [0010](0010-automated-classifier-audit.md) | Automated classifier audit | Superseded in part |
 | [0011](0011-slim-dataset-publication.md) | Publishing a slim dataset only | Accepted |
+| [0012](0012-any-review-before-merge.md) | Any human review, counted only before the merge | Accepted |
+| [0013](0013-author-clustering.md) | Author-clustered gaps and a pseudonymous author key | Accepted |
+| [0014](0014-disclosure-prompt-cohort.md) | Compare Kubernetes only after its template asked about AI use | Accepted |

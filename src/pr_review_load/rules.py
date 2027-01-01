@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import re
+from dataclasses import dataclass, field
 from importlib import resources
 from pathlib import Path
 from typing import Any
@@ -45,6 +46,8 @@ class Rules:
     backport_label_names: frozenset[str]
     backport_branch_prefixes: tuple[str, ...]
     comment_review_signal_patterns: tuple[str, ...]
+    disclosure_text_patterns: tuple[re.Pattern[str], ...] = ()
+    disclosure_prompt_since: dict[str, str] = field(default_factory=dict)
 
     @classmethod
     def from_mapping(cls, data: dict[str, Any]) -> "Rules":
@@ -62,6 +65,17 @@ class Rules:
         def lowered(key: str) -> tuple[str, ...]:
             return tuple(value.lower() for value in strings(key))
 
+        ai_terms = (
+            "(?:(?:openai|anthropic|google|github)(?:'s)? )?(?:"
+            + "|".join(strings("ai_terms"))
+            + ")"
+        )
+        disclosure_text = tuple(
+            re.compile(pattern.replace("{ai}", ai_terms), re.IGNORECASE)
+            for pattern in strings("disclosure_text_patterns")
+        )
+        prompt_since = data.get("disclosure_prompt_since") or {}
+
         return cls(
             agent_bot_logins=expand_logins(lowered("agent_bot_logins")),
             non_human_logins=expand_logins(lowered("non_human_logins")),
@@ -77,6 +91,8 @@ class Rules:
             backport_label_names=frozenset(lowered("backport_label_names")),
             backport_branch_prefixes=lowered("backport_branch_prefixes"),
             comment_review_signal_patterns=strings("comment_review_signal_patterns"),
+            disclosure_text_patterns=disclosure_text,
+            disclosure_prompt_since={str(k): str(v) for k, v in prompt_since.items()},
         )
 
 

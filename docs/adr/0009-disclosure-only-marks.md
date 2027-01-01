@@ -14,4 +14,4 @@ Count pull requests with a bare self-reported AI-use disclosure (such as answeri
 
 ## Consequences
 
-In `kubernetes/kubernetes`, 612 of 701 agent-marked PRs (87.3%) are disclosure-only. Because `disclosure_only` and `signal_reliability` are included in `data/prs-2026-12-30.csv.gz`, readers can filter out disclosure-only rows if they prefer a stricter definition.
+In `kubernetes/kubernetes`, 667 of 756 agent-marked PRs (88.2%) are disclosure-only. Because `disclosure_only` and `signal_reliability` are included in `data/prs-2026-12-31.csv.gz`, readers can filter out disclosure-only rows if they prefer a stricter definition.

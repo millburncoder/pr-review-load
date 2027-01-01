@@ -88,6 +88,11 @@ non_human_logins:
   - pyup-bot
   - greenkeeper[bot]
   - snyk[bot]
+  # These three are ordinary "User" accounts on GitHub, so the account type
+  # does not give them away. DrahtBot's summary comment lists reviewer ACKs.
+  - drahtbot
+  - k8s-triage-robot
+  - bedevere-bot
 
 # Merge bots. Self-merge is not applicable when one of these performed the merge.
 merge_bot_logins:
@@ -194,6 +199,43 @@ body_markers:
   - "co-authored-by: cursor"
   - "co-authored-by: devin"
   - "co-authored-by: codex"
+
+# Prose AI-use disclosures, for example "This change was written with Claude
+# Opus 5.5" or "AI assistance was used to draft the tests". Case-insensitive
+# regexes, searched in the pull request body (HTML comments and fenced code
+# removed) and in commit messages. {ai} expands to ai_terms, with an optional vendor name in front. A match is ignored
+# when a negation such as "no", "not" or "without" comes just before it.
+# Matches count as self-reported disclosures, the weakest signal.
+ai_terms:
+  - 'claude'
+  - 'codex'
+  - 'chatgpt'
+  - 'gpt[- ]?\d[\w.]*'
+  - '(?:github )?copilot'
+  - 'gemini'
+  - 'deepseek[\w.\-]*'
+  - 'antigravity'
+  - '(?:opus|sonnet|haiku) \d'
+  - '(?:an? |generative |some )*(?:ai|llm)s?(?:[- ](?:tools?|assistants?|agents?|assistance|coding[- ](?:assistants?|agents?|tools?)(?: assistance)?))?'
+
+disclosure_text_patterns:
+  - '\b(?:written|authored|co-authored|prepared|developed|drafted|created|generated|made|assisted|implemented|produced|done)(?: and \w+)? (?:in part )?(?:with|by|using)(?: the)?(?: (?:help|assistance) (?:of|from))? {ai}\b'
+  - '\b(?:help|assistance) (?:of|from) {ai}\b'
+  - '\b{ai}(?: \([^)\n]{1,60}\))? (?:was|were) used\b'
+  - '\bI (?:also )?used {ai}\b'
+  - '\b{ai}(?: \([^)\n]{1,60}\))? (?:helped|prepared|drafted|wrote|assisted(?! (?:test|code|coding|debugging|development|review|workflow|tool)))\b'
+  - '(?:^|\n)[ \t#*_>-]*(?:ai|llm) (?:assistance|tools?|use)(?: \([^)\n]{1,60}\))?[ \t*_]*:[ \t*_]*(?!(?:no|not|none|n/?a)\b)\w'
+  - '\bmade with [^.\n]{0,60}\b{ai}\b'
+  - '\breviewed (?:and \w+ )?the AI[- ]assisted\b'
+  - '\bAI[- ]assisted(?: contribution|,| and|;|\.)'
+  - '\bjoint work with {ai}\b'
+  - '\bwith {ai} assistance\b'
+
+# When a repository's pull request template began asking about AI use. Earlier
+# pull requests were mostly never asked, so marked and unmarked groups are only
+# compared among pull requests opened after this time.
+disclosure_prompt_since:
+  kubernetes/kubernetes: "2026-08-12T14:49:40Z"
 
 # Case-insensitive substrings searched in commit messages.
 commit_markers:

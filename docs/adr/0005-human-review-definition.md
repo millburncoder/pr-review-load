@@ -15,4 +15,4 @@ Count a pull request as having a **formal human review** when at least one GitHu
 
 ## Consequences
 
-Formal GitHub review is the primary review metric, complemented by a separate comment-review-signal metric (ADR-0006) for projects whose review workflows do not rely solely on GitHub's formal review object.
+Formal GitHub review was the primary metric in the first release. ADR-0012 replaces it with any human review before the merge, and keeps formal review as a breakdown.

@@ -10,6 +10,7 @@ from pr_review_load.detect import (
     Detection,
     Exclusion,
     comment_matches_review_signal,
+    disclosure_answer,
     is_human,
     is_merge_bot,
     login_of,
@@ -75,6 +76,20 @@ def human_reviews(
             continue
         kept.append(review)
     return kept
+
+
+def event_time(event: dict[str, Any]) -> datetime | None:
+    return parse_time(event.get("submitted_at") or event.get("created_at"))
+
+
+def before_merge(event: dict[str, Any], merged_at: str | None) -> bool:
+    """True when a review or comment is known to be no later than the merge.
+
+    An event without a timestamp cannot be shown to precede the merge, so it
+    does not count. ``review_timing_checked`` is False on such records.
+    """
+    made, merged = event_time(event), parse_time(merged_at)
+    return made is not None and merged is not None and made <= merged
 
 
 def _comment_user(comment: dict[str, Any]) -> dict[str, Any]:
@@ -160,7 +175,13 @@ def pr_record(
     files_truncated: bool = False,
 ) -> dict[str, Any]:
     author_login = login_of(pull.get("user"))
-    humans = human_reviews(reviews, author_login, rules)
+    merged_at = pull.get("merged_at")
+    all_humans = human_reviews(reviews, author_login, rules)
+    humans = [r for r in all_humans if before_merge(r, merged_at)]
+    timed = [*reviews, *review_comments, *(issue_comments or [])]
+    review_timing_checked = all(event_time(e) is not None for e in timed)
+    review_comments = [c for c in review_comments if before_merge(c, merged_at)]
+    issue_comments = [c for c in issue_comments or [] if before_merge(c, merged_at)]
     approved = any(r.get("state") == "APPROVED" for r in humans)
     additions = int(pull.get("additions") or 0)
     deletions = int(pull.get("deletions") or 0)
@@ -191,6 +212,7 @@ def pr_record(
         "author_is_human": is_human(pull.get("user") or {}, rules),
         "merged_by": merge_info["merged_by"],
         "created_at": pull.get("created_at"),
+        "disclosure_answer": disclosure_answer(str(pull.get("body") or "")),
         "merged_at": pull.get("merged_at"),
         "hours_to_merge": None if merge_hours is None else round(merge_hours, 3),
         "additions": additions,
@@ -206,6 +228,11 @@ def pr_record(
         "in_main_metrics": in_main,
         "human_review_count": len(humans),
         "has_human_review": len(humans) > 0,
+        "has_any_human_review": len(humans) > 0 or signals["has_comment_review_signal"],
+        "formal_review_only_after_merge": (
+            not humans and any(event_time(r) is not None for r in all_humans)
+        ),
+        "review_timing_checked": review_timing_checked,
         "has_human_approval": approved,
         "human_review_comments": human_comment_count,
         "review_comments_per_100_lines": comments_per_100,
@@ -225,6 +252,8 @@ def cohort_summary(records: Iterable[dict[str, Any]]) -> dict[str, Any]:
     rows = list(records)
     n = len(rows)
     reviewed = sum(1 for r in rows if r["has_human_review"])
+    any_review = sum(1 for r in rows if r["has_any_human_review"])
+    after_only = sum(1 for r in rows if r.get("formal_review_only_after_merge"))
     approved = sum(1 for r in rows if r["has_human_approval"])
     comment_signal = sum(1 for r in rows if r.get("has_comment_review_signal"))
     bot_merged = sum(1 for r in rows if r.get("bot_merged"))
@@ -272,6 +301,9 @@ def cohort_summary(records: Iterable[dict[str, Any]]) -> dict[str, Any]:
         "small_group": n < SMALL_GROUP_N,
         "human_review_count": reviewed,
         "human_review_pct": _pct(reviewed, n),
+        "any_human_review_count": any_review,
+        "any_human_review_pct": _pct(any_review, n),
+        "formal_review_only_after_merge_count": after_only,
         "human_approval_count": approved,
         "human_approval_pct": _pct(approved, n),
         "comment_review_signal_count": comment_signal,

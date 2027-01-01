@@ -7,6 +7,7 @@ when the sample is concentrated in a few self-merge or auto-merge repos.
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 DEFAULT_COMBINE_CAP = 200
@@ -52,13 +53,15 @@ def _cohort_rate(summary: dict[str, Any], cohort_key: str, metric: str) -> tuple
     pct = cohort.get(metric)
     if n <= 0 or pct is None:
         return None, n
-    return float(pct), n
+    # Average exact rates, not percentages already rounded for display.
+    count = cohort.get(metric.replace("_pct", "_count"))
+    return (float(pct) if count is None else 100.0 * count / n), n
 
 
 def equal_weight_mean(values: list[float]) -> float | None:
     if not values:
         return None
-    return round(sum(values) / len(values), 1)
+    return round(math.fsum(values) / len(values), 1)
 
 
 def capped_weighted_rate(
@@ -140,7 +143,7 @@ def combined_metric(
             {
                 "repo": summary["repo"],
                 "merged_prs": n,
-                "rate_pct": rate,
+                "rate_pct": None if rate is None else round(rate, 1),
                 "capped_prs": min(n, cap) if cap > 0 else n,
             }
         )
@@ -150,8 +153,13 @@ def combined_metric(
         capped_rows.append((rate, n))
         uncapped_num += rate * n
         uncapped_den += n
-    uncapped = None if uncapped_den == 0 else round(uncapped_num / uncapped_den, 1)
     withheld = bool(concentration and concentration.get("withhold_combined_rate"))
+    uncapped = (
+        None if withheld or uncapped_den == 0 else round(uncapped_num / uncapped_den, 1)
+    )
+    # When every repository reaches the cap, all weights are equal and the capped
+    # pool is the equal-weight mean by construction, not a second estimate.
+    cap_binds_everywhere = bool(capped_rows) and cap > 0 and all(n >= cap for _, n in capped_rows)
     result = {
         "cohort": cohort_key,
         "metric": metric,
@@ -159,6 +167,7 @@ def combined_metric(
         "combine_cap": cap,
         "repos_with_rate": len(equal_values),
         "equal_weight_pct": None if withheld else equal_weight_mean(equal_values),
+        "capped_equals_equal_weight": cap_binds_everywhere,
         "capped_pooled_pct": None if withheld else capped_weighted_rate(capped_rows, cap),
         "uncapped_pooled_pct": uncapped,
         "withheld": withheld,
@@ -196,6 +205,20 @@ def combine_summaries(
         "combine_cap": cap,
         "agent_marked_concentration": agent_concentration,
         "not_agent_marked_concentration": other_concentration,
+        "agent_any_human_review": combined_metric(
+            summaries,
+            cohort_key="agent_marked",
+            metric="any_human_review_pct",
+            cap=cap,
+            concentration=agent_concentration,
+        ),
+        "other_any_human_review": combined_metric(
+            summaries,
+            cohort_key="not_agent_marked",
+            metric="any_human_review_pct",
+            cap=cap,
+            concentration=other_concentration,
+        ),
         "agent_human_review": combined_metric(
             summaries,
             cohort_key="agent_marked",

@@ -1,32 +1,31 @@
 # Classifier audit
 
-This is an **agent-assisted automated audit**, not a human audit. The inspection ran on the 90-day census snapshots covering merges from `2026-10-01T00:00:00+00:00` to `2026-12-30T00:00:00+00:00` (UTC).
+Both checks below were **agent-assisted, not human**. Neither measures recall.
 
-## Sample
+## Correction to the first audit
 
-The sample is stratified by repository and class, with seed `20261230`:
+The first release reported 0 errors in a 101-PR sample and 0 leftover markers across the census. The second claim was wrong. The scan looked for the markers the rules already used, so it could not find disclosures phrased any other way.
 
-- up to 8 agent-marked in-scope pull requests
-- up to 8 not-agent-marked in-scope pull requests
-- up to 6 excluded backports
-- up to 6 excluded automation pull requests
+## Second check, December 31, 2026
 
-If a stratum was smaller than the target, the whole stratum was inspected. Bitcoin Core had 2 agent-marked pull requests, and MCP servers had no not-agent-marked in-scope pull requests. The sample has **101** pull requests. The per-PR sample list with pull request titles is omitted from this public repository to avoid redistributing third-party PR titles.
+An agent read the text around every AI-related phrase in unmarked pull requests, then compared that reading with the extended rules.
 
-Each sampled row was checked against the snapshot title, author type, head branch, body, commit messages, and classifier reasons.
+| Check | Result |
+| --- | ---: |
+| In-scope merged PRs newly marked | 121 |
+| Closed, unmerged PRs newly marked | 122 |
+| PRs that lost a mark | 0 |
+| Wrong marks found among the new matches, and fixed | 2 |
+| Kubernetes disclosure-only marks sampled and read | 45 |
+| Of those, disclosures that did not say AI was used | 0 |
+| Disclosures found by reading that the rules still miss | 1 |
 
-## Observed error rates
+- The two wrong marks were "AI assisted test debugging" and template text inside an unclosed comment. Both are now tests.
+- The remaining miss is `python/cpython#160318`, which mentions the tool only in an informal commit message.
+- A few cases are judgment calls. For example, `bitcoin/bitcoin#36539` used a language model for an earlier draft, and it is marked.
 
-| Check | Observed errors | Rate |
-| --- | ---: | ---: |
-| Sample disagreements after inspection | 0 / 101 | 0.0% |
-| Agent-marked sample rows without a public signal | 0 / 34 | 0.0% |
-| Not-agent-marked sample rows with a leftover public marker or YES disclosure | 0 / 32 | 0.0% |
-| Excluded sample rows that were not backports or non-agent automation | 0 / 35 | 0.0% |
-| Census-wide leftover Claude/Cursor/Codex markers on unmarked in-scope pull requests | 0 | 0.0% |
+## What is still unknown
 
-These rates describe this automated inspection. They are not a human adjudication, and they do not prove that every unsampled row is correct.
+The patterns were written by reading this dataset, so these results overstate how well they would work on new data. Recall needs a person who has not seen the rules' output.
 
-## Limits of this audit
-
-The inspection used public text only. Branch prefixes and bare YES disclosures are public signals with some ambiguity. Cursor screenshots without a Cursor agent body marker were left unmarked. Agent marks remain a floor.
+`audit/recall_sample_to_label.csv` holds 200 unmarked in-scope pull requests, 50 per repository, drawn with `scripts/draw_recall_sample.py` (seed `20261231`). To measure recall, open each link, fill in `discloses_ai_use`, and count the yes answers.

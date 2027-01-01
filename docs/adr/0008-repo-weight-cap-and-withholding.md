@@ -15,4 +15,9 @@ Keep per-repository results primary. For secondary combined rates across reposit
 
 ## Consequences
 
-In the Dec 30, 2026 dataset, the combined agent-marked formal review rate is withheld because 76.4% of agent-marked PRs sit in `modelcontextprotocol/servers` and `kubernetes/kubernetes`, while the not-agent-marked combined rate is reported (79.1% equal-weight and capped pooled).
+The combined agent-marked rate is withheld because 74.1% of agent-marked PRs sit in `modelcontextprotocol/servers` and `kubernetes/kubernetes`. The not-agent-marked rate is reported.
+
+Two corrections, 2026-12-31:
+
+- A withheld rate is now also removed from `uncapped_pooled_pct` in `summary.json`. The first release published it there (44.8%).
+- When every repository reaches the cap, the capped pooled rate equals the equal-weight mean by construction. Only one figure is then reported.

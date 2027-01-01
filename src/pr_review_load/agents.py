@@ -107,7 +107,7 @@ def classify_reason(reason: str) -> tuple[str, str] | None:
         marker = reason.split(":", 1)[1]
         agent = _agent_from_text(marker) or "other/unspecified AI disclosure"
         return agent, "commit_trailer"
-    if reason == "body:ai_disclosure":
+    if reason in {"body:ai_disclosure", "body:ai_disclosure_text"}:
         return "other/unspecified AI disclosure", "self_reported_disclosure"
     if reason.startswith("body:"):
         marker = reason.split(":", 1)[1]
@@ -154,7 +154,12 @@ def annotate_record(record: dict[str, Any]) -> dict[str, Any]:
 
 def agent_breakdown(records: list[dict[str, Any]]) -> dict[str, Any]:
     main = [r for r in records if r.get("in_main_metrics", not r.get("excluded"))]
-    marked = [annotate_record(dict(r)) for r in main if r.get("agent_marked")]
+    # Rows read back from the slim dataset carry the label but not the reasons.
+    marked = [
+        dict(r) if r.get("signal_reliability") else annotate_record(dict(r))
+        for r in main
+        if r.get("agent_marked")
+    ]
     by_agent: dict[str, Any] = {}
     reliability_counts: dict[str, int] = {key: 0 for key in RELIABILITY_ORDER}
     for agent in AGENT_ORDER:

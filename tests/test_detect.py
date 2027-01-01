@@ -1,4 +1,14 @@
-from pr_review_load.detect import classify_exclusion, detect_agent, is_human
+from pathlib import Path
+
+import pytest
+
+from pr_review_load.agents import assign_agent
+from pr_review_load.detect import (
+    classify_exclusion,
+    detect_agent,
+    disclosure_answer,
+    is_human,
+)
 from pr_review_load.rules import load_rules
 
 
@@ -262,3 +272,65 @@ def test_graphql_bot_login_without_suffix_is_automation():
     }
     exclusion = classify_exclusion(pull, RULES)
     assert exclusion.excluded is True
+
+
+def _pull(body, login="alice"):
+    return {"user": {"login": login, "type": "User"}, "body": body, "head": {"ref": "x"}, "title": "x"}
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "This change was written with Claude Opus 5.5.",
+        "AI assistance (Codex) was used to investigate the issue.",
+        "AI assistance: OpenAI Codex prepared the documentation edits.",
+        "I used an AI assistant to draft the patch; I reviewed it myself.",
+        "This PR was written in part with the assistance of generative AI.",
+        "AI-assisted; I reviewed it and can explain it.",
+        "Prepared and tested with OpenAI Codex.",
+        "#### AI usage disclosure:\n\nYUP\n",
+        "#### AI usage disclosure:\n\nAssisted by Opus 5.5\n",
+        "#### AI usage disclosure:\n\nI used it to aid in writing the tests.\n",
+    ],
+)
+def test_prose_disclosures_are_marked_as_self_reported(body):
+    result = detect_agent(_pull(body), RULES)
+    assert result.agent_marked is True
+    assert assign_agent(result.reasons)["signal_reliability"] == "self_reported_disclosure"
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "#### AI usage disclosure:\n\nNo AI was used\n",
+        "#### AI usage disclosure:\n\nNone\n",
+        "#### AI usage disclosure:\n\nAI didn't really help on this one. I wrote it by hand.\n",
+        "#### AI usage disclosure:\n\n/sig node\n",
+        "AI assistance: none",
+        "This was not written with Claude.",
+        "Swallowing the status code makes AI assisted test debugging hard.",
+        "The examples use Claude Sonnet 5.5 and Gemini as model names.",
+        "<!-- If yes, briefly describe how AI was used. AI was used",
+    ],
+)
+def test_negative_or_unrelated_ai_mentions_are_not_marked(body):
+    assert detect_agent(_pull(body), RULES).agent_marked is False
+
+
+def test_disclosure_answers():
+    section = "#### AI usage disclosure:\n\n{}\n\n#### Next\nyes"
+    assert disclosure_answer(section.format("YES")) == "yes"
+    assert disclosure_answer(section.format("NO")) == "no"
+    assert disclosure_answer(section.format("")) == "blank"
+    assert disclosure_answer(section.format("Low.")) == "other"
+    assert disclosure_answer("Fixes a bug.") == "absent"
+
+
+@pytest.mark.parametrize("login", ["DrahtBot", "k8s-triage-robot", "bedevere-bot"])
+def test_bots_with_user_accounts_are_not_human(login):
+    assert is_human({"login": login, "type": "User", "__typename": "User"}, RULES) is False
+
+
+def test_config_copy_matches_packaged_rules():
+    root = Path(__file__).resolve().parents[1]
+    assert load_rules(root / "config" / "agent_rules.yaml") == RULES

@@ -13,6 +13,7 @@ authors = [{ name = "pr-review-load contributors" }]
 dependencies = [
   "requests>=2.31",
   "matplotlib>=3.8",
+  "numpy>=1.22",
   "PyYAML>=6.0",
 ]
 

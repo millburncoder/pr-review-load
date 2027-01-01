@@ -272,29 +272,35 @@ def _actor(node: dict[str, Any] | None) -> dict[str, Any] | None:
     return {"login": node.get("login") or "", "type": rest_type, "__typename": typename}
 
 
+def _review_row(node: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "state": node.get("state"),
+        "submitted_at": node.get("submittedAt"),
+        "body": redact_emails(node.get("body") or ""),
+        "user": _actor(node.get("author")),
+    }
+
+
+def _comment_row(node: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "created_at": node.get("createdAt"),
+        "body": redact_emails(node.get("body") or ""),
+        "user": _actor(node.get("author")),
+    }
+
+
 def _slim_bundle(pr: dict[str, Any]) -> dict[str, Any]:
     labels = [node.get("name") for node in ((pr.get("labels") or {}).get("nodes") or []) if node]
     reviews = []
     for node in ((pr.get("reviews") or {}).get("nodes") or []):
         if not node:
             continue
-        reviews.append(
-            {
-                "state": node.get("state"),
-                "body": redact_emails(node.get("body") or ""),
-                "user": _actor(node.get("author")),
-            }
-        )
+        reviews.append(_review_row(node))
     issue_comments = []
     for node in ((pr.get("comments") or {}).get("nodes") or []):
         if not node:
             continue
-        issue_comments.append(
-            {
-                "body": redact_emails(node.get("body") or ""),
-                "user": _actor(node.get("author")),
-            }
-        )
+        issue_comments.append(_comment_row(node))
     review_comments = []
     thread_comments_truncated = False
     for thread in ((pr.get("reviewThreads") or {}).get("nodes") or []):
@@ -307,12 +313,7 @@ def _slim_bundle(pr: dict[str, Any]) -> dict[str, Any]:
         for node in nodes:
             if not node:
                 continue
-            review_comments.append(
-                {
-                    "body": redact_emails(node.get("body") or ""),
-                    "user": _actor(node.get("author")),
-                }
-            )
+            review_comments.append(_comment_row(node))
     commits = []
     for node in ((pr.get("commits") or {}).get("nodes") or []):
         message = ((node or {}).get("commit") or {}).get("message") or ""
@@ -374,9 +375,9 @@ PR_FIELDS = """
       author { login __typename }
       mergedBy { login __typename }
       labels(first: 20) { nodes { name } }
-      reviews(first: %d) { totalCount nodes { state body author { login __typename } } }
-      comments(first: %d) { totalCount nodes { body author { login __typename } } }
-      reviewThreads(first: %d) { totalCount nodes { comments(first: 50) { totalCount nodes { body author { login __typename } } } } }
+      reviews(first: %d) { totalCount nodes { state submittedAt body author { login __typename } } }
+      comments(first: %d) { totalCount nodes { createdAt body author { login __typename } } }
+      reviewThreads(first: %d) { totalCount nodes { comments(first: 50) { totalCount nodes { createdAt body author { login __typename } } } } }
       commits(first: %d) { totalCount nodes { commit { message } } }
       files(first: 100) { totalCount nodes { path } }
 """ % (
@@ -477,12 +478,9 @@ def _complete_bundle(
             name,
             number,
             "reviews",
-            "state body author { login __typename }",
+            "state submittedAt body author { login __typename }",
         )
-        bundle["reviews"] = [
-            {"state": n.get("state"), "body": redact_emails(n.get("body") or ""), "user": _actor(n.get("author"))}
-            for n in nodes
-        ]
+        bundle["reviews"] = [_review_row(n) for n in nodes]
     if int(counts.get("comments") or 0) > len(bundle.get("issue_comments") or []):
         nodes = _paginate_connection(
             client,
@@ -490,11 +488,9 @@ def _complete_bundle(
             name,
             number,
             "comments",
-            "body author { login __typename }",
+            "createdAt body author { login __typename }",
         )
-        bundle["issue_comments"] = [
-            {"body": redact_emails(n.get("body") or ""), "user": _actor(n.get("author"))} for n in nodes
-        ]
+        bundle["issue_comments"] = [_comment_row(n) for n in nodes]
     if int(counts.get("commits") or 0) > len(bundle.get("commits") or []):
         nodes = _paginate_connection(
             client,
@@ -543,18 +539,13 @@ def _complete_bundle(
             name,
             number,
             "reviewThreads",
-            "comments(first: 100) { totalCount nodes { body author { login __typename } } }",
+            "comments(first: 100) { totalCount nodes { createdAt body author { login __typename } } }",
         )
         comments = []
         for thread in threads:
             for node in ((thread.get("comments") or {}).get("nodes") or []):
                 if node:
-                    comments.append(
-                        {
-                            "body": redact_emails(node.get("body") or ""),
-                            "user": _actor(node.get("author")),
-                        }
-                    )
+                    comments.append(_comment_row(node))
         bundle["review_comments"] = comments
     bundle.pop("_counts", None)
     return bundle
