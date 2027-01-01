@@ -2,13 +2,21 @@
 
 from __future__ import annotations
 
+import math
+import textwrap
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 import matplotlib
 
 matplotlib.use("Agg")
+import matplotlib.patheffects as pe
 import matplotlib.pyplot as plt
+from matplotlib.patches import Patch
+from matplotlib.transforms import blended_transform_factory
+
+from pr_review_load.metrics import SMALL_GROUP_N
 
 _SHORT_NAMES = {
     "bitcoin/bitcoin": "bitcoin",
@@ -199,20 +207,176 @@ def _grouped_chart(
     return path
 
 
+_REVIEW_NAMES = {
+    "bitcoin/bitcoin": "Bitcoin Core",
+    "modelcontextprotocol/servers": "MCP servers",
+    "python/cpython": "CPython",
+    "kubernetes/kubernetes": "Kubernetes",
+    "cline/cline": "Cline",
+}
+
+
+def _wilson_interval(count: int, n: int) -> tuple[float, float]:
+    """95% Wilson score interval, expressed as percentages."""
+    z = 1.959963984540054
+    p = count / n
+    denominator = 1 + z**2 / n
+    center = (p + z**2 / (2 * n)) / denominator
+    margin = z * math.sqrt(p * (1 - p) / n + z**2 / (4 * n**2)) / denominator
+    lower = 0.0 if count == 0 else max(0.0, center - margin) * 100
+    upper = 100.0 if count == n else min(1.0, center + margin) * 100
+    return lower, upper
+
+
+def _review_window(window_label: str | None) -> str | None:
+    short = _format_window_label(window_label)
+    if not short:
+        return None
+    parts = short[:-4].split(" to ")
+    if len(parts) == 2 and short.endswith(" UTC"):
+        try:
+            start, end = (datetime.strptime(part, "%Y-%m-%d") for part in parts)
+        except ValueError:
+            return short
+        if start.year == end.year:
+            return f"{start:%b} {start.day} to {end:%b} {end.day}, {end.year} (UTC)"
+    return short
+
+
 def _human_review_chart(
     summaries: list[dict[str, Any]],
     path: Path,
     window_label: str | None = None,
 ) -> Path:
-    return _grouped_chart(
-        summaries,
-        path,
-        "human_review_pct",
-        "human_review_count",
-        "Merged PRs with a formal human review (%)",
-        "Formal human review before merge, by agent mark",
-        window_label,
+    # Horizontal bars leave room for counts and uncertainty labels on LinkedIn.
+    groups = max(len(summaries), 1)
+    height = 12.0 if groups <= 5 else 3.0 + 1.8 * groups
+    fig = plt.figure(figsize=(12, height), dpi=100, facecolor="white")
+    top = 1 - 2.25 / height
+    bottom = 1.85 / height
+    ax = fig.add_axes((0.205, bottom, 0.435, top - bottom))
+
+    ink = "#20252b"
+    muted = "#5f6670"
+    series = [
+        ("agent_marked", "Agent-marked", "#D55E00", "#FBE9DC"),
+        ("not_agent_marked", "Not agent-marked", "#0072B2", "#DDEEF6"),
+    ]
+
+    fig.text(
+        0.045, 1 - 0.48 / height,
+        "Formal human review before merge",
+        fontsize=32, fontweight="bold", color=ink, va="top",
     )
+    window = _review_window(window_label)
+    subtitle = "Share of merged PRs, by agent mark"
+    if window:
+        subtitle += f"  |  {window}"
+    fig.text(0.045, 1 - 1.12 / height, subtitle, fontsize=17, color="#444b54", va="top")
+
+    handles = [Patch(facecolor=color, label=name) for _, name, color, _ in series]
+    handles.append(
+        Patch(
+            facecolor="#eeeeee", edgecolor="#777777", hatch="///",
+            linewidth=1, label=f"Fewer than {SMALL_GROUP_N} PRs",
+        )
+    )
+    fig.legend(
+        handles=handles, loc="upper left",
+        bbox_to_anchor=(0.035, 1 - 1.48 / height),
+        ncol=3, frameon=False, fontsize=16, handlelength=1.6,
+        columnspacing=1.6, borderaxespad=0,
+    )
+
+    for i, summary in enumerate(summaries):
+        if i % 2 == 0:
+            ax.axhspan(i - 0.48, i + 0.48, color="#f5f6f7", zorder=0, clip_on=False)
+        for j, (key, _, color, pale) in enumerate(series):
+            group = summary[key]
+            y = i + (-0.19 if j == 0 else 0.19)
+            value = group.get("human_review_pct")
+            count = int(group.get("human_review_count") or 0)
+            n = int(group.get("merged_prs") or 0)
+            label_x = 0.665
+
+            def label_text(text: str, color_: str = ink, size: float = 17, weight: str = "normal") -> None:
+                ax.text(
+                    label_x, y, text,
+                    transform=blended_transform_factory(fig.transFigure, ax.transData),
+                    ha="left", va="center", fontsize=size, color=color_,
+                    fontweight=weight, linespacing=1.05, clip_on=False,
+                )
+
+            if n == 0 or value is None:
+                ax.text(
+                    1.5, y, "n/a (no PRs)" if n == 0 else "n/a",
+                    ha="left", va="center", fontsize=17, color=muted, zorder=3,
+                )
+                continue
+
+            small = n < SMALL_GROUP_N
+            ax.barh(
+                y, value, height=0.30, zorder=2,
+                color=pale if small else color,
+                edgecolor="#777777" if small else "none",
+                hatch="///" if small else None,
+                linewidth=1 if small else 0,
+            )
+            lower, upper = _wilson_interval(count, n)
+            # Draw the interval itself, independently of the rounded bar value.
+            ax.plot(
+                [lower, upper], [y, y], color=ink, linewidth=2,
+                solid_capstyle="butt", zorder=4, clip_on=False,
+                path_effects=[pe.Stroke(linewidth=4.5, foreground="white"), pe.Normal()],
+            )
+            for bound in (lower, upper):
+                ax.plot(
+                    [bound, bound], [y - 0.085, y + 0.085],
+                    color=ink, linewidth=2, zorder=4, clip_on=False,
+                )
+
+            if small:
+                label_text(f"{count:,} of {n:,}, too few\nto compare", color_=muted, size=16)
+            else:
+                label_text(f"{count:,} of {n:,} ({value:.1f}%)", weight="bold")
+
+    ax.set_yticks(list(range(len(summaries))))
+    ax.set_yticklabels(
+        [_REVIEW_NAMES.get(s["repo"], _short(s["repo"])) for s in summaries],
+        fontsize=17, fontweight="bold", color=ink,
+    )
+    for tick in ax.get_yticklabels():
+        if len(tick.get_text()) > 13:
+            tick.set_text(textwrap.fill(tick.get_text(), width=13, break_long_words=True))
+    ax.set_xlim(0, 100)
+    ax.set_ylim(groups - 0.5, -0.5)
+    ax.set_xticks([0, 25, 50, 75, 100])
+    ax.set_xticklabels(["0%", "25%", "50%", "75%", "100%"], fontsize=15, color="#444b54")
+    ax.tick_params(axis="both", length=0, pad=8)
+    ax.grid(axis="x", linestyle="-", color="#dfe2e5", linewidth=0.8)
+    ax.set_axisbelow(True)
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+
+    footer_window = f"{window}  |  " if window else ""
+    fig.add_artist(
+        plt.Line2D([0.045, 0.96], [1.15 / height, 1.15 / height],
+                   transform=fig.transFigure, color="#dfe2e5", linewidth=1)
+    )
+    fig.text(
+        0.045, 0.98 / height,
+        f"{footer_window}Lines show 95% range (Wilson score interval)",
+        fontsize=15, color="#444b54", va="top",
+    )
+    fig.text(
+        0.045, 0.62 / height,
+        f"Pale hatched bars: groups under {SMALL_GROUP_N} PRs are too small to compare.",
+        fontsize=15, color="#444b54", va="top",
+    )
+
+    fig.savefig(path, dpi=100, facecolor="white")
+    plt.close(fig)
+    return path
 
 
 def _comment_signal_chart(
