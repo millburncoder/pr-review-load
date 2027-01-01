@@ -62,11 +62,13 @@
   "reviews": {
     "101": [
       {
+        "submitted_at": "2026-12-19T12:00:00Z",
         "state": "APPROVED",
         "user": {"login": "erin", "type": "User"},
         "body": "lgtm ACK deadbeef"
       },
       {
+        "submitted_at": "2026-12-19T12:00:00Z",
         "state": "COMMENTED",
         "user": {"login": "copilot-pull-request-reviewer[bot]", "type": "Bot"},
         "body": "Approval recommended"
@@ -74,6 +76,7 @@
     ],
     "102": [
       {
+        "submitted_at": "2026-12-19T11:00:00Z",
         "state": "COMMENTED",
         "user": {"login": "copilot-pull-request-reviewer[bot]", "type": "Bot"},
         "body": "Looks fine"
@@ -82,17 +85,17 @@
   },
   "review_comments": {
     "101": [
-      {"user": {"login": "erin", "type": "User"}, "body": "nit: name"},
-      {"user": {"login": "erin", "type": "User"}, "body": "also this"}
+      {"created_at": "2026-12-19T12:00:00Z", "user": {"login": "erin", "type": "User"}, "body": "nit: name"},
+      {"created_at": "2026-12-19T12:00:00Z", "user": {"login": "erin", "type": "User"}, "body": "also this"}
     ],
     "102": []
   },
   "issue_comments": {
     "101": [
-      {"user": {"login": "erin", "type": "User"}, "body": "ACK"}
+      {"created_at": "2026-12-19T12:00:00Z", "user": {"login": "erin", "type": "User"}, "body": "ACK"}
     ],
     "102": [
-      {"user": {"login": "erin", "type": "User"}, "body": "thanks for the docs"}
+      {"created_at": "2026-12-19T11:00:00Z", "user": {"login": "erin", "type": "User"}, "body": "thanks for the docs"}
     ]
   },
   "commits": {

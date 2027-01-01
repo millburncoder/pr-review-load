@@ -78,17 +78,18 @@ def human_reviews(
     return kept
 
 
-def before_merge(event: dict[str, Any], merged_at: str | None) -> bool:
-    """True when a review or comment was made no later than the merge.
+def event_time(event: dict[str, Any]) -> datetime | None:
+    return parse_time(event.get("submitted_at") or event.get("created_at"))
 
-    Snapshots collected before timestamps were stored have no event time. Those
-    events are kept, and ``review_timing_checked`` is False on the record.
+
+def before_merge(event: dict[str, Any], merged_at: str | None) -> bool:
+    """True when a review or comment is known to be no later than the merge.
+
+    An event without a timestamp cannot be shown to precede the merge, so it
+    does not count. ``review_timing_checked`` is False on such records.
     """
-    stamp = event.get("submitted_at") or event.get("created_at")
-    merged = parse_time(merged_at)
-    if not stamp or merged is None:
-        return True
-    return parse_time(stamp) <= merged
+    made, merged = event_time(event), parse_time(merged_at)
+    return made is not None and merged is not None and made <= merged
 
 
 def _comment_user(comment: dict[str, Any]) -> dict[str, Any]:
@@ -178,7 +179,7 @@ def pr_record(
     all_humans = human_reviews(reviews, author_login, rules)
     humans = [r for r in all_humans if before_merge(r, merged_at)]
     timed = [*reviews, *review_comments, *(issue_comments or [])]
-    review_timing_checked = all(e.get("submitted_at") or e.get("created_at") for e in timed)
+    review_timing_checked = all(event_time(e) is not None for e in timed)
     review_comments = [c for c in review_comments if before_merge(c, merged_at)]
     issue_comments = [c for c in issue_comments or [] if before_merge(c, merged_at)]
     approved = any(r.get("state") == "APPROVED" for r in humans)
@@ -228,7 +229,9 @@ def pr_record(
         "human_review_count": len(humans),
         "has_human_review": len(humans) > 0,
         "has_any_human_review": len(humans) > 0 or signals["has_comment_review_signal"],
-        "formal_review_only_after_merge": bool(all_humans) and not humans,
+        "formal_review_only_after_merge": (
+            not humans and any(event_time(r) is not None for r in all_humans)
+        ),
         "review_timing_checked": review_timing_checked,
         "has_human_approval": approved,
         "human_review_comments": human_comment_count,

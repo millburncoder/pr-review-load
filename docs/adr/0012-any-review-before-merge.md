@@ -15,4 +15,4 @@ Use "any human review" as the headline measure: a formal review (ADR-0005) or a 
 
 ## Consequences
 
-Twenty in-scope pull requests whose only formal review came after the merge no longer count as reviewed. Older snapshots without timestamps still load, and their records carry `review_timing_checked: false`.
+Twenty in-scope pull requests whose only formal review came after the merge no longer count as reviewed. A review or comment without a timestamp does not count either, because it cannot be shown to precede the merge. Snapshots collected before timestamps were stored still load, but `analyze` warns and their review rates will be too low. Every event in the December 31 collection has a timestamp.

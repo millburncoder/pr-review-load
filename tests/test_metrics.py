@@ -61,7 +61,7 @@ def test_bot_review_does_not_count_as_human():
         "body": "",
     }
     reviews = [
-        {"state": "COMMENTED", "user": {"login": "copilot-pull-request-reviewer[bot]", "type": "Bot"}}
+        {"state": "COMMENTED", "submitted_at": "2026-12-01T00:30:00Z", "user": {"login": "copilot-pull-request-reviewer[bot]", "type": "Bot"}}
     ]
     detection = detect_agent(pull, RULES)
     record = pr_record("example/demo", pull, reviews, [], detection, RULES)
@@ -101,6 +101,7 @@ def test_bot_merge_makes_self_merge_inapplicable():
 
 
 def test_comment_review_signals_from_ack_and_inline():
+    early = "2026-12-01T12:00:00Z"
     pull = {
         "number": 3,
         "title": "wallet fix",
@@ -119,10 +120,10 @@ def test_comment_review_signals_from_ack_and_inline():
         "example/demo",
         pull,
         [],
-        [{"user": {"login": "erin", "type": "User"}, "body": "nit"}],
+        [{"created_at": early, "user": {"login": "erin", "type": "User"}, "body": "nit"}],
         detection,
         RULES,
-        issue_comments=[{"user": {"login": "erin", "type": "User"}, "body": "ACK"}],
+        issue_comments=[{"created_at": early, "user": {"login": "erin", "type": "User"}, "body": "ACK"}],
     )
     assert record["has_human_review"] is False
     assert record["has_comment_review_signal"] is True
@@ -134,7 +135,7 @@ def test_comment_review_signals_from_ack_and_inline():
         [],
         detection,
         RULES,
-        issue_comments=[{"user": {"login": "erin", "type": "User"}, "body": "/lgtm\n/approve"}],
+        issue_comments=[{"created_at": early, "user": {"login": "erin", "type": "User"}, "body": "/lgtm\n/approve"}],
     )
     assert k8s["has_comment_review_signal"] is True
 
@@ -145,7 +146,7 @@ def test_comment_review_signals_from_ack_and_inline():
         [],
         detection,
         RULES,
-        issue_comments=[{"user": {"login": "erin", "type": "User"}, "body": "thanks"}],
+        issue_comments=[{"created_at": early, "user": {"login": "erin", "type": "User"}, "body": "thanks"}],
     )
     assert chatter["has_comment_review_signal"] is False
 
@@ -243,7 +244,7 @@ def test_comment_only_review_counts_as_any_review():
     assert record["has_any_human_review"] is True
 
 
-def test_old_snapshots_without_timestamps_are_flagged():
+def test_reviews_without_timestamps_do_not_count_and_are_flagged():
     pull = _merged_pull()
     record = pr_record(
         "example/demo",
@@ -253,5 +254,7 @@ def test_old_snapshots_without_timestamps_are_flagged():
         detect_agent(pull, RULES),
         RULES,
     )
-    assert record["has_human_review"] is True
+    assert record["has_human_review"] is False
+    assert record["has_any_human_review"] is False
+    assert record["formal_review_only_after_merge"] is False
     assert record["review_timing_checked"] is False

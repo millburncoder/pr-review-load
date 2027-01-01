@@ -1,6 +1,8 @@
 import json
 from pathlib import Path
 
+import matplotlib.pyplot as plt
+
 from pr_review_load.charts import write_charts
 from pr_review_load.cli import _write_pr_csv, _write_summary_csv, _write_summary_md, build_parser
 from pr_review_load.report import build_repo_summary
@@ -123,6 +125,8 @@ def test_summary_writers(tmp_path: Path):
 
     charts = write_charts([summary], tmp_path / "charts")
     assert all(path.exists() and path.stat().st_size > 0 for path in charts)
+    headline = next(path for path in charts if path.name == "human_review_before_merge.png")
+    assert plt.imread(headline).shape[:2] == (1200, 1200)
 
     payload = {"summary": summary, "pull_requests": records}
     (tmp_path / "demo.json").write_text(json.dumps(payload), encoding="utf-8")

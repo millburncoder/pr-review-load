@@ -70,7 +70,7 @@ Multi-repo runs apply the significant-repo filter by default (organization-owned
 - **Cline:** only 26 pull requests are agent-marked, and the interval includes zero.
 - **Bitcoin Core and MCP servers are not compared.** Bitcoin has 16 agent-marked pull requests. MCP servers has no unmarked ones, and one maintainer opened and merged all 462.
 
-Groups smaller than 20 pull requests are marked `*` and should not be over-read.
+Groups smaller than 20 pull requests are marked `*` and should not be over-read. This table covers every in-scope merged pull request. For Kubernetes, the chart and the gap table below use a smaller group: pull requests opened after its template began asking about AI use (733 agent-marked and 307 other, against 756 and 367 here). Any review is 100% in both.
 
 | Repository | In scope | Agent-marked | Agent any review | Other any review | Agent formal review | Other formal review |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

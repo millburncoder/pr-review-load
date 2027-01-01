@@ -757,6 +757,13 @@ def run_analyze(args: argparse.Namespace) -> int:
             if snapshot_out:
                 _save_snapshot(snapshot_out, repo, bundles, meta, unmerged_bundles)
         summary = build_repo_summary(repo, records, unmerged_records, meta, repo_meta, rules)
+        untimed = sum(1 for r in records if not r["review_timing_checked"])
+        if untimed:
+            print(
+                f"  warning: {untimed} pull requests have reviews or comments without "
+                "timestamps, which are not counted; collect again to include them",
+                file=sys.stderr,
+            )
         slim_out.extend(slim_rows(records, unmerged_records or [], repo_meta))
         slug = repo.replace("/", "__")
         _write_json(out / f"{slug}.json", {"summary": summary, "pull_requests": records})

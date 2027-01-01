@@ -245,52 +245,60 @@ def _human_review_chart(
     path: Path,
     window_label: str | None = None,
 ) -> Path:
-    """Any human review, split into formal reviews and comment-only reviews."""
+    """Any human review as counts and percentages, sized for social media."""
     kept, note = _comparable(summaries)
-    fig, ax = plt.subplots(figsize=(9.6, 5.0))
-    width = 0.34
+    # Saved without tight cropping, so the image is exactly 1200 by 1200 pixels.
+    fig = plt.figure(figsize=(8, 8), dpi=150, facecolor="white")
+    ax = fig.add_axes([0.215, 0.2, 0.725, 0.59])
     for i, summary in enumerate(kept):
         comparison = summary["comparison"]
-        gap = comparison["gaps"]["any_human_review"]
-        for side, key, solid, light in (
-            (-1, "marked", MARKED, MARKED_LIGHT),
-            (1, "other", OTHER, OTHER_LIGHT),
+        intervals = comparison["gaps"]["any_human_review"]
+        top = i * 3.1
+        ax.text(0, top - 0.62, _short(summary["repo"]), fontsize=15, weight="bold", color=INK, va="center")
+        for row, (key, name, solid, light) in enumerate(
+            (("marked", "Agent-marked", MARKED, MARKED_LIGHT), ("other", "Other PRs", OTHER, OTHER_LIGHT))
         ):
             group = comparison[key]["summary"]
+            n = comparison[key]["prs"]
             total, formal = group["any_human_review_pct"], group["human_review_pct"]
-            x = i + side * (width / 2 + 0.015)
-            ax.bar(x, formal, width, color=solid)
-            ax.bar(x, total - formal, width, bottom=formal, color=light, edgecolor="white", linewidth=1)
-            low, high = gap[f"{key}_rate_interval_95"]
-            ax.plot([x, x], [low, high], color=INK, linewidth=1.3, solid_capstyle="butt")
-            ax.text(x, 11, f"{total:.1f}%", ha="center", fontsize=12, weight="bold", color="white")
-            ax.text(x, 5, f"{formal:.1f}% formal", ha="center", fontsize=9, color="white")
-    ax.set_xticks(range(len(kept)))
-    ax.set_xticklabels(
-        [
-            f"{_short(s['repo'])}\nmarked n={s['comparison']['marked']['prs']}, "
-            f"other n={s['comparison']['other']['prs']}"
-            for s in kept
-        ]
+            y = top + row
+            ax.barh(y, 100, 0.86, color="#f3f3f3")
+            ax.barh(y, formal, 0.86, color=solid)
+            ax.barh(y, total - formal, 0.86, left=formal, color=light)
+            low, high = intervals[f"{key}_rate_interval_95"]
+            # The white edge keeps the line visible on the dark bars.
+            for color, line in (("white", 5), (INK, 2)):
+                ax.plot([low, high], [y + 0.29] * 2, color=color, linewidth=line, solid_capstyle="butt")
+            ax.text(-2, y, name, ha="right", va="center", fontsize=12, color=INK)
+            ax.text(
+                2, y - 0.05, f"{group['any_human_review_count']:,} of {n:,} ({total:.1f}%)",
+                va="center", fontsize=14, weight="bold", color="white",
+            )
+    ax.set_xlim(0, 100)
+    ax.set_ylim(3.1 * max(len(kept), 1) - 1.4, -1.1)
+    ax.set_yticks([])
+    ax.set_xticks(range(0, 101, 20))
+    ax.set_xticklabels([f"{tick}%" for tick in range(0, 101, 20)], fontsize=11, color=MUTED)
+    ax.tick_params(axis="x", length=0)
+    ax.spines[:].set_visible(False)
+
+    fig.text(0.05, 0.955, "Was a merged PR reviewed by another person first?", fontsize=18,
+             weight="bold", color=INK, va="top")
+    window = _format_window_label(window_label)
+    fig.text(0.05, 0.905, f"Merged PRs, {window}" if window else "Merged PRs", fontsize=12, color=MUTED, va="top")
+    key = [
+        (plt.Rectangle((0, 0), 1, 1, color=OTHER), "Formal GitHub review"),
+        (plt.Rectangle((0, 0), 1, 1, color=OTHER_LIGHT), "Comment review only"),
+        (plt.Line2D([], [], color=INK, linewidth=2), "95% interval, resampling authors"),
+    ]
+    fig.legend(
+        [handle for handle, _ in key], [label for _, label in key], frameon=False, ncol=3,
+        loc="upper left", bbox_to_anchor=(0.04, 0.88), fontsize=10.5, handlelength=1.4, columnspacing=1.4,
     )
-    ax.set_ylim(0, 101)
-    ax.set_yticks(range(0, 101, 20))
-    ax.set_ylabel("PRs reviewed by another person before merge (%)")
-    ax.grid(axis="y", color="#e5e5e5", linewidth=0.8)
-    ax.set_axisbelow(True)
-    ax.spines[["top", "right"]].set_visible(False)
-    handles = [
-        plt.Rectangle((0, 0), 1, 1, color=color) for color in (MARKED, MARKED_LIGHT, OTHER, OTHER_LIGHT)
-    ]
-    labels = [
-        "Agent-marked: formal review",
-        "Agent-marked: comment review only",
-        "Other: formal review",
-        "Other: comment review only",
-    ]
-    ax.legend(handles, labels, frameon=False, ncol=2, loc="lower center", bbox_to_anchor=(0.5, 1.01), fontsize=9)
-    fig.tight_layout()
-    return _finish(fig, path, "Human review before merge, by agent mark", window_label, note)
+    fig.text(0.05, 0.135, note, fontsize=10, color=MUTED, va="top", linespacing=1.6)
+    fig.savefig(path, dpi=150, facecolor="white")
+    plt.close(fig)
+    return path
 
 
 def _gap_chart(
