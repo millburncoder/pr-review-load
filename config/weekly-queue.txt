@@ -1,0 +1,34 @@
+# Weekly scan queue. One owner/name per line. Text after # is a comment.
+# The picker walks this list in order, skips scanned and published repos,
+# and uses GitHub discovery only after the queue cannot fill the week.
+
+rust-lang/rust                 # systems language
+nodejs/node                    # JavaScript runtime
+microsoft/TypeScript           # typed JavaScript
+django/django                  # Python web framework
+OpenHands/OpenHands            # coding-agent product
+denoland/deno                  # JavaScript/TypeScript runtime
+react/react                    # web UI library
+huggingface/transformers       # machine-learning library
+hashicorp/terraform            # infrastructure as code
+prometheus/prometheus          # monitoring
+vuejs/core                     # web UI library
+openai/codex                   # coding-agent product
+numpy/numpy                    # scientific Python
+grafana/grafana                # observability dashboards
+rails/rails                    # Ruby web framework
+google-gemini/gemini-cli       # coding-agent CLI
+dotnet/runtime                 # .NET runtime
+vercel/next.js                 # React web framework
+pytorch/pytorch                # machine-learning framework
+neovim/neovim                  # editor
+langchain-ai/langchain         # LLM application framework
+angular/angular                # web framework
+ollama/ollama                  # local model runner
+zed-industries/zed             # editor with agent features
+pandas-dev/pandas              # data analysis library
+ansible/ansible                # infrastructure automation
+aaif-goose/goose               # coding-agent product
+redis/redis                    # data store
+scikit-learn/scikit-learn      # machine-learning library
+helm/helm                      # Kubernetes package manager

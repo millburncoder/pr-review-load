@@ -126,6 +126,25 @@ The first release suggested that agent-marked pull requests get less human revie
 - **Automated audit, not human:** see `audit/classifier_audit.md`.
 - **Descriptive, not causal:** differences reflect repository workflows, contributor norms and disclosure habits as much as tool effects.
 
+## Weekly scans
+
+Each Sunday at 06:00 UTC, `.github/workflows/weekly-scan.yml` picks five public repositories that have not been scanned yet, runs the same collect and analyze pipeline over the previous 90 days ending at that day's UTC midnight, and saves aggregate results. The scan uses GitHub APIs and plain Python only. It makes no model or AI calls.
+
+Results land on the `weekly-results` branch under `weekly/<YYYY>-W<WW>/`: `summary.md`, `summary.json`, `summary.csv`, charts, a slim `prs.csv.gz` in the same format as `data/`, `run.json`, and a short README with the same caveats as this file. The workflow also uploads that folder as an artifact. Raw snapshots stay in a temporary directory and are never committed.
+
+The picker reads `config/weekly-queue.txt` first. Edit that file to change the curated order: one `owner/name` per line, with an optional `#` comment. Already scanned repositories are listed in `config/scanned-repos.txt` on `weekly-results`. The five repositories in the published census are always skipped. When the queue cannot fill the week, discovery searches for public, non-fork, non-archived, organization-owned repositories with at least 1,000 stars, a push in the last 30 days, and at least 100 merged pull requests in the last 90 days. Those thresholds live in `config/weekly-scan.json`.
+
+To run a scan locally:
+
+```bash
+python scripts/pick_weekly_repos.py
+python scripts/weekly_scan.py --out weekly-local
+```
+
+Pass `--repos owner/name ...` to override the picker, and `--max-prs N` to sample. In GitHub Actions, use **Run workflow** on `weekly-scan` and fill the optional repository list.
+
+The workflow uses `GITHUB_TOKEN` by default. That token can read public repositories, but its GraphQL budget is 1,000 points per hour, so a full five-repo census is often sampled. For a complete census, add a fine-grained personal access token as the repository secret `PR_REVIEW_LOAD_TOKEN` with read-only access to public repositories. The workflow prefers that secret when it is present and never prints token values.
+
 ## Method, decisions, and data
 
 - **Detection and exclusion rules:** `config/agent_rules.yaml` (packaged at `src/pr_review_load/agent_rules.yaml`).

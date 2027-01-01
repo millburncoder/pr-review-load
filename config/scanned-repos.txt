@@ -1,0 +1,4 @@
+# Scanned weekly-scan history. One row per repository:
+# repo,week,outcome
+# The live history is kept on the weekly-results branch. This file on main
+# is only a fallback when that branch does not exist yet.

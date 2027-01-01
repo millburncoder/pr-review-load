@@ -1,4 +1,5 @@
 .venv/
+.venv*/
 venv/
 __pycache__/
 *.py[cod]
@@ -17,3 +18,7 @@ snapshots-*/
 # Generated per-PR tables. Aggregate summaries, charts, and slim dataset stay committed.
 outputs/*__*.json
 outputs/*__*.csv
+
+# Weekly scan working output. Published weeks live on the weekly-results branch.
+weekly/
+weekly-*/

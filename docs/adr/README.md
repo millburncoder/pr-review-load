@@ -18,3 +18,4 @@ Short records of the key methodological and publication decisions in `pr-review-
 | [0012](0012-any-review-before-merge.md) | Any human review, counted only before the merge | Accepted |
 | [0013](0013-author-clustering.md) | Author-clustered gaps and a pseudonymous author key | Accepted |
 | [0014](0014-disclosure-prompt-cohort.md) | Compare Kubernetes only after its template asked about AI use | Accepted |
+| [0015](0015-weekly-scan.md) | Weekly AI-free repository scans | Accepted |

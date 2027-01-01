@@ -50,6 +50,22 @@ def resolve_token(explicit: str | None = None) -> str | None:
 
 
 class GitHubClient:
+    shared_usage = {
+        "rest_requests": 0,
+        "search_requests": 0,
+        "graphql_requests": 0,
+        "graphql_points": 0,
+    }
+
+    @classmethod
+    def reset_shared_usage(cls) -> None:
+        for key in cls.shared_usage:
+            cls.shared_usage[key] = 0
+
+    @classmethod
+    def shared_usage_snapshot(cls) -> dict[str, int]:
+        return dict(cls.shared_usage)
+
     def __init__(
         self,
         token: str | None = None,
@@ -63,6 +79,11 @@ class GitHubClient:
             self.cache_dir.mkdir(parents=True, exist_ok=True)
         self.session = session or requests.Session()
         self.sleep = sleep
+        self.rest_requests = 0
+        self.graphql_requests = 0
+        self.search_requests = 0
+        self.graphql_points = 0
+        self.last_rate_limit: dict[str, Any] = {}
         self.session.headers.update(
             {
                 "Accept": "application/vnd.github+json",
@@ -83,7 +104,7 @@ class GitHubClient:
         url = path if path.startswith("http") else f"{API}{path}"
         if params:
             url = f"{url}?{urlencode(params, doseq=True)}"
-        cache_path = self._cache_path("GET " + url)
+        cache_path = None if path.rstrip("/").endswith("/rate_limit") else self._cache_path("GET " + url)
         if cache_path and cache_path.exists():
             return json.loads(cache_path.read_text(encoding="utf-8"))
 
@@ -116,6 +137,7 @@ class GitHubClient:
     ) -> Any:
         for attempt in range(8):
             response = self.session.request(method, url, json=json_body, timeout=90)
+            self._record_usage(url, response)
             if response.status_code == 200:
                 payload = response.json()
                 remaining = response.headers.get("X-RateLimit-Remaining")
@@ -126,6 +148,7 @@ class GitHubClient:
                             file=__import__("sys").stderr,
                         )
                         self._wait_for_reset(response)
+                self._record_graphql_cost(url, payload)
                 self._maybe_wait_graphql(payload)
                 return payload
             if response.status_code in {403, 429}:
@@ -142,6 +165,61 @@ class GitHubClient:
                 f"GitHub API {response.status_code} for {url}: {response.text[:300]}"
             )
         raise GitHubError(f"GitHub API retries exhausted for {url}")
+
+    def _record_usage(self, url: str, response: requests.Response) -> None:
+        path = url.split("?", 1)[0]
+        if path.rstrip("/").endswith("/graphql"):
+            self.graphql_requests += 1
+            self.shared_usage["graphql_requests"] += 1
+        elif "/search/" in path:
+            self.search_requests += 1
+            self.shared_usage["search_requests"] += 1
+        else:
+            self.rest_requests += 1
+            self.shared_usage["rest_requests"] += 1
+        resource = response.headers.get("X-RateLimit-Resource")
+        limit = response.headers.get("X-RateLimit-Limit")
+        remaining = response.headers.get("X-RateLimit-Remaining")
+        used = response.headers.get("X-RateLimit-Used")
+        reset = response.headers.get("X-RateLimit-Reset")
+        if resource:
+            self.last_rate_limit[resource] = {
+                "limit": int(limit) if limit and str(limit).isdigit() else None,
+                "remaining": int(remaining) if remaining and str(remaining).isdigit() else None,
+                "used": int(used) if used and str(used).isdigit() else None,
+                "reset": int(reset) if reset and str(reset).isdigit() else None,
+            }
+        if path.rstrip("/").endswith("/graphql") and used and str(used).isdigit():
+            previous = getattr(self, "_last_graphql_used", None)
+            current = int(used)
+            if previous is not None and current >= previous:
+                delta = current - previous
+                self.graphql_points += delta
+                self.shared_usage["graphql_points"] += delta
+            self._last_graphql_used = current
+
+    def _record_graphql_cost(self, url: str, payload: Any) -> None:
+        if not url.split("?", 1)[0].rstrip("/").endswith("/graphql"):
+            return
+        if not isinstance(payload, dict):
+            return
+        rate = ((payload.get("data") or {}).get("rateLimit")) or payload.get("rateLimit")
+        if not isinstance(rate, dict):
+            return
+        cost = rate.get("cost")
+        if isinstance(cost, int) and cost > 0 and self.graphql_points == 0:
+            # Prefer the query cost when header deltas are unavailable.
+            self.graphql_points += cost
+            self.shared_usage["graphql_points"] += cost
+
+    def usage_snapshot(self) -> dict[str, Any]:
+        return {
+            "rest_requests": self.rest_requests,
+            "search_requests": self.search_requests,
+            "graphql_requests": self.graphql_requests,
+            "graphql_points": self.graphql_points,
+            "rate_limit": dict(self.last_rate_limit),
+        }
 
     def _maybe_wait_graphql(self, payload: Any) -> None:
         if not self.sleep or not isinstance(payload, dict):
