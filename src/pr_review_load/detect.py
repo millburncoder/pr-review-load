@@ -179,16 +179,26 @@ _INSTRUCTIONAL_YES_NO = re.compile(
 )
 
 
-def disclosure_marks_agent(body: str) -> bool:
-    """True when a public AI-disclosure section says yes and names a coding agent."""
+def extract_disclosure_section(body: str) -> str | None:
+    """Return the AI-disclosure section of a PR body, or None if absent.
+
+    The returned text is the raw section after the disclosure heading, cut at
+    the next markdown heading. Callers that persist this value must keep it in
+    local snapshots only.
+    """
     match = _DISCLOSURE_HEADER.search(body or "")
     if not match:
-        return False
-    section = (body or "")[match.end() : match.end() + 900]
+        return None
+    section = (body or "")[match.end() :]
     next_heading = re.search(r"\n#{1,6}\s", section)
     if next_heading:
         section = section[: next_heading.start()]
-    cleaned = _INSTRUCTIONAL_YES_NO.sub(" ", section)
+    return section.lstrip(" :\t")
+
+
+def clean_disclosure_section(section: str) -> str:
+    """Strip template instructions from a disclosure section."""
+    cleaned = _INSTRUCTIONAL_YES_NO.sub(" ", section or "")
     cleaned = re.sub(
         r"if yes, briefly describe how ai was used\.?",
         " ",
@@ -202,6 +212,28 @@ def disclosure_marks_agent(body: str) -> bool:
         cleaned,
         flags=re.IGNORECASE | re.DOTALL,
     )
+    return cleaned
+
+
+def extract_disclosure_answer(body: str) -> str | None:
+    """Return the contributor's disclosure answer text, or None if no section.
+
+    An empty string means the heading was present and the answer was blank
+    after template instructions were removed.
+    """
+    section = extract_disclosure_section(body)
+    if section is None:
+        return None
+    return clean_disclosure_section(section).strip()
+
+
+def disclosure_marks_agent(body: str) -> bool:
+    """True when a public AI-disclosure section says yes and names a coding agent."""
+    section = extract_disclosure_section(body)
+    if section is None:
+        return False
+    # Keep the original 900-character window so collection does not change marks.
+    cleaned = clean_disclosure_section(section[:900])
     has_yes = bool(re.search(r"\byes\b", cleaned, flags=re.IGNORECASE))
     has_no = bool(re.search(r"\bno\b", cleaned, flags=re.IGNORECASE))
     if has_yes:

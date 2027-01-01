@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from pr_review_load.analyze import parse_repo
+from pr_review_load.detect import extract_disclosure_answer
 
 BATCH_SIZE = 8
 NESTED_PAGE = 50
@@ -283,6 +284,7 @@ def _slim_bundle(pr: dict[str, Any]) -> dict[str, Any]:
                 "state": node.get("state"),
                 "body": redact_emails(node.get("body") or ""),
                 "user": _actor(node.get("author")),
+                "submitted_at": node.get("submittedAt") or node.get("submitted_at"),
             }
         )
     issue_comments = []
@@ -293,6 +295,7 @@ def _slim_bundle(pr: dict[str, Any]) -> dict[str, Any]:
             {
                 "body": redact_emails(node.get("body") or ""),
                 "user": _actor(node.get("author")),
+                "created_at": node.get("createdAt") or node.get("created_at"),
             }
         )
     review_comments = []
@@ -311,6 +314,7 @@ def _slim_bundle(pr: dict[str, Any]) -> dict[str, Any]:
                 {
                     "body": redact_emails(node.get("body") or ""),
                     "user": _actor(node.get("author")),
+                    "created_at": node.get("createdAt") or node.get("created_at"),
                 }
             )
     commits = []
@@ -330,6 +334,7 @@ def _slim_bundle(pr: dict[str, Any]) -> dict[str, Any]:
         "title": pr.get("title"),
         "html_url": pr.get("url"),
         "body": redact_emails(pr.get("body") or ""),
+        "disclosure_answer": extract_disclosure_answer(redact_emails(pr.get("body") or "")),
         "user": author,
         "merged_by": merged_by,
         "created_at": pr.get("createdAt"),
@@ -374,9 +379,9 @@ PR_FIELDS = """
       author { login __typename }
       mergedBy { login __typename }
       labels(first: 20) { nodes { name } }
-      reviews(first: %d) { totalCount nodes { state body author { login __typename } } }
-      comments(first: %d) { totalCount nodes { body author { login __typename } } }
-      reviewThreads(first: %d) { totalCount nodes { comments(first: 50) { totalCount nodes { body author { login __typename } } } } }
+      reviews(first: %d) { totalCount nodes { state body submittedAt author { login __typename } } }
+      comments(first: %d) { totalCount nodes { body createdAt author { login __typename } } }
+      reviewThreads(first: %d) { totalCount nodes { comments(first: 50) { totalCount nodes { body createdAt author { login __typename } } } } }
       commits(first: %d) { totalCount nodes { commit { message } } }
       files(first: 100) { totalCount nodes { path } }
 """ % (
@@ -477,10 +482,15 @@ def _complete_bundle(
             name,
             number,
             "reviews",
-            "state body author { login __typename }",
+            "state body submittedAt author { login __typename }",
         )
         bundle["reviews"] = [
-            {"state": n.get("state"), "body": redact_emails(n.get("body") or ""), "user": _actor(n.get("author"))}
+            {
+                "state": n.get("state"),
+                "body": redact_emails(n.get("body") or ""),
+                "user": _actor(n.get("author")),
+                "submitted_at": n.get("submittedAt") or n.get("submitted_at"),
+            }
             for n in nodes
         ]
     if int(counts.get("comments") or 0) > len(bundle.get("issue_comments") or []):
@@ -490,10 +500,15 @@ def _complete_bundle(
             name,
             number,
             "comments",
-            "body author { login __typename }",
+            "body createdAt author { login __typename }",
         )
         bundle["issue_comments"] = [
-            {"body": redact_emails(n.get("body") or ""), "user": _actor(n.get("author"))} for n in nodes
+            {
+                "body": redact_emails(n.get("body") or ""),
+                "user": _actor(n.get("author")),
+                "created_at": n.get("createdAt") or n.get("created_at"),
+            }
+            for n in nodes
         ]
     if int(counts.get("commits") or 0) > len(bundle.get("commits") or []):
         nodes = _paginate_connection(
@@ -543,7 +558,7 @@ def _complete_bundle(
             name,
             number,
             "reviewThreads",
-            "comments(first: 100) { totalCount nodes { body author { login __typename } } }",
+            "comments(first: 100) { totalCount nodes { body createdAt author { login __typename } } }",
         )
         comments = []
         for thread in threads:
@@ -553,6 +568,7 @@ def _complete_bundle(
                         {
                             "body": redact_emails(node.get("body") or ""),
                             "user": _actor(node.get("author")),
+                            "created_at": node.get("createdAt") or node.get("created_at"),
                         }
                     )
         bundle["review_comments"] = comments

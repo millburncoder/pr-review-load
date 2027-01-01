@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Protocol
 
 from pr_review_load.agents import annotate_record
-from pr_review_load.detect import classify_exclusion, detect_agent
+from pr_review_load.detect import classify_exclusion, detect_agent, extract_disclosure_answer
 from pr_review_load.metrics import pr_record, repo_summary
 from pr_review_load.rules import Rules
 from pr_review_load.test_touch import files_truncated, touches_test_file
@@ -98,6 +98,9 @@ def fetch_pr_bundle(client: SupportsGet, repo: str, number: int, fetch_commits: 
     commits: list[dict[str, Any]] = []
     if fetch_commits:
         commits = client.paginate(f"/repos/{owner}/{name}/pulls/{number}/commits")
+    if "disclosure_answer" not in pull:
+        pull = dict(pull)
+        pull["disclosure_answer"] = extract_disclosure_answer(str(pull.get("body") or ""))
     bundle: dict[str, Any] = {
         "pull": pull,
         "reviews": reviews,
