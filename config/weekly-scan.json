@@ -1,0 +1,28 @@
+{
+  "repos_per_week": 5,
+  "window_days": 90,
+  "published_repos": [
+    "bitcoin/bitcoin",
+    "modelcontextprotocol/servers",
+    "python/cpython",
+    "kubernetes/kubernetes",
+    "cline/cline"
+  ],
+  "discovery": {
+    "min_stars": 1000,
+    "pushed_within_days": 30,
+    "min_merged_prs_90d": 100,
+    "require_organization": true,
+    "exclude_forks": true,
+    "exclude_archived": true,
+    "search_pages": 5
+  },
+  "sampling": {
+    "graphql_points_per_batch": 4,
+    "batch_size": 8,
+    "pagination_fudge": 1.5,
+    "budget_fraction": 0.8,
+    "min_merged_sample": 20,
+    "github_token_graphql_limit": 1000
+  }
+}

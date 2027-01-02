@@ -1,0 +1,126 @@
+name: weekly-scan
+
+on:
+  schedule:
+    - cron: "0 6 * * 0"
+  workflow_dispatch:
+    inputs:
+      repos:
+        description: Optional space-separated owner/name overrides
+        required: false
+        default: ""
+      max_prs:
+        description: Optional merged-PR sample cap. Leave empty to choose automatically.
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+      - name: Select token
+        env:
+          OPTIONAL_TOKEN: ${{ secrets.PR_REVIEW_LOAD_TOKEN }}
+          DEFAULT_TOKEN: ${{ github.token }}
+        run: |
+          if [ -n "${OPTIONAL_TOKEN}" ]; then
+            echo "Using optional read token from PR_REVIEW_LOAD_TOKEN"
+            echo "GITHUB_TOKEN=${OPTIONAL_TOKEN}" >> "$GITHUB_ENV"
+            echo "PR_REVIEW_LOAD_TOKEN=${OPTIONAL_TOKEN}" >> "$GITHUB_ENV"
+          else
+            echo "Optional token is absent; using the workflow GITHUB_TOKEN"
+            echo "GITHUB_TOKEN=${DEFAULT_TOKEN}" >> "$GITHUB_ENV"
+          fi
+      - name: Fetch scanned history
+        run: |
+          git fetch origin weekly-results || true
+      - name: Run weekly scan
+        env:
+          REPOS: ${{ github.event.inputs.repos }}
+          MAX_PRS: ${{ github.event.inputs.max_prs }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/weekly-out"
+          args=(python scripts/weekly_scan.py --out "$RUNNER_TEMP/weekly-out")
+          if [ -n "${REPOS}" ]; then
+            # shellcheck disable=SC2206
+            extra=(${REPOS})
+            args+=(--repos "${extra[@]}")
+          fi
+          if [ -n "${MAX_PRS}" ]; then
+            args+=(--max-prs "${MAX_PRS}")
+          fi
+          "${args[@]}"
+          week=$(python -c "from datetime import datetime, timezone; d=datetime.now(timezone.utc).date(); i=d.isocalendar(); print(f'{i.year}-W{i.week:02d}')")
+          echo "WEEK=${week}" >> "$GITHUB_ENV"
+          echo "WEEK_DIR=${RUNNER_TEMP}/weekly-out/${week}" >> "$GITHUB_ENV"
+      - name: Upload weekly artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: weekly-${{ env.WEEK }}
+          path: ${{ env.WEEK_DIR }}
+          if-no-files-found: error
+      - name: Publish results branch
+        run: |
+          set -euo pipefail
+          git config user.name "pr-review-load-bot"
+          git config user.email "79388658+millburncoder@users.noreply.github.com"
+          if git rev-parse --verify origin/weekly-results >/dev/null 2>&1; then
+            git checkout -B weekly-results origin/weekly-results
+          else
+            git checkout --orphan weekly-results
+            git rm -rf .
+            git clean -fd
+          fi
+          mkdir -p weekly config
+          rm -rf "weekly/${WEEK}"
+          cp -a "${WEEK_DIR}" "weekly/${WEEK}"
+          touch config/scanned-repos.txt
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          week = os.environ["WEEK"]
+          run = json.loads(Path("weekly", week, "run.json").read_text(encoding="utf-8"))
+          path = Path("config/scanned-repos.txt")
+          existing = path.read_text(encoding="utf-8") if path.exists() else ""
+          if not existing.strip():
+              existing = "# repo,week,outcome\n"
+          rows = []
+          succeeded = set(run.get("succeeded") or [])
+          failed = {row.get("repo"): row for row in run.get("failed") or []}
+          for repo in run.get("repos") or []:
+              outcome = "ok" if repo in succeeded else "failed"
+              line = f"{repo},{week},{outcome}"
+              if line not in existing:
+                  rows.append(line)
+          if rows:
+              if not existing.endswith("\n"):
+                  existing += "\n"
+              path.write_text(existing + "\n".join(rows) + "\n", encoding="utf-8")
+          PY
+          git add "weekly/${WEEK}" config/scanned-repos.txt
+          if git diff --cached --quiet; then
+            echo "No weekly-results changes to commit"
+            exit 0
+          fi
+          git commit -m "Record weekly scan ${WEEK}"
+          git push origin weekly-results
